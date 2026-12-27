@@ -607,6 +607,7 @@
         <button type="button" class="sort-btn active" data-sort="recommended" onclick="setSort('recommended')" data-i18n="sort_rec">Recommandés</button>
         <button type="button" class="sort-btn" data-sort="price" onclick="setSort('price')" data-i18n="sort_price">Prix croissant</button>
         <button type="button" class="sort-btn" data-sort="miles" onclick="setSort('miles')" data-i18n="sort_miles">Plus de miles</button>
+        <button type="button" class="sort-btn" data-sort="ratio" onclick="setSort('ratio')" data-i18n="sort_ratio">Meilleur ratio miles/€</button>
         <button type="button" id="mobileMapToggle" class="map-toggle-btn" onclick="toggleMobileMap()">Carte</button>
         <span id="sourceBadge" class="live-badge">Mode Démo</span>
       </div>
@@ -836,7 +837,7 @@
       step1_t: "Réservez au tarif public", step1_d: "Choisissez parmi nos hôtels partenaires au même prix que sur les sites classiques.",
       step2_t: "Cumulez des points VELOZA", step2_d: "Vos points sont affichés dès la réservation et validés après le départ.",
       step3_t: "Transférez en miles", step3_d: "Convertissez vers Flying Blue, Avios, Miles & More ou ALL Accor.",
-      featured_title: "Hôtels phares", sort_rec: "Recommandés", sort_price: "Prix croissant", sort_miles: "Plus de miles",
+      featured_title: "Hôtels phares", sort_rec: "Recommandés", sort_price: "Prix croissant", sort_miles: "Plus de miles", sort_ratio: "Meilleur ratio miles/€",
       bookings_title: "Mes réservations", bookings_sub: "Gérez vos séjours à venir, passés et annulés.", btn_new_booking: "Nouvelle réservation",
       sub_up: "À venir", sub_past: "Passées", sub_cancel: "Annulées",
       btn_cancel: "Annuler", status_pending: "En attente", status_valid: "Validée", status_cancel: "Annulée",
@@ -857,12 +858,36 @@
   };
 
   var HOTELS = [
-    { id: "demo-1", city: "Paris", address: "14 Rue des Francs-Bourgeois, Paris", stars: 5, latitude: 48.8566, longitude: 2.3522, name: "Suite Haussmannienne Le Marais", price: 360, mult: 15, rating: 9.4, roomName: "Suite Prestige", description: "Établissement de charme au cœur du Marais avec vue sur les toits de Paris, spa privé et petit-déjeuner gourmand.", photo: SCENES.paris, isLive: false },
-    { id: "demo-2", city: "Nice", address: "28 Promenade des Anglais, Nice", stars: 5, latitude: 43.6952, longitude: 7.2588, name: "Terrasse Méditerranée Promenade", price: 310, mult: 14, rating: 9.3, roomName: "Chambre Deluxe Vue Mer", description: "Face à la baie des Anges, piscine à débordement chauffée et accès plage privé.", photo: SCENES.nice, isLive: false },
-    { id: "demo-3", city: "Rome", address: "Via Nazionale 12, Rome", stars: 5, latitude: 41.9028, longitude: 12.4964, name: "Palazzo Montemartini Spa", price: 290, mult: 15, rating: 9.2, roomName: "Chambre Supérieure", description: "Palais historique alliant architecture romaine et spa contemporain à quelques minutes du Colisée.", photo: SCENES.rome, isLive: false },
-    { id: "demo-4", city: "Dubaï", address: "Downtown Boulevard, Dubaï", stars: 5, latitude: 25.2048, longitude: 55.2708, name: "Address Downtown Skyview", price: 540, mult: 20, rating: 9.6, roomName: "Club Room Skyview", description: "Vue panoramique sur la skyline de Downtown et piscine en rooftop.", photo: SCENES.dubai, isLive: false },
-    { id: "demo-5", city: "Tokyo", address: "Ginza 6-chome, Tokyo", stars: 5, latitude: 35.6762, longitude: 139.7653, name: "The Ginza Edition Sky", price: 470, mult: 18, rating: 9.7, roomName: "Premier King Room", description: "Design minimaliste japonais au sommet de Ginza, restaurant étoilé et bar panoramique.", photo: SCENES.tokyo, isLive: false },
-    { id: "demo-6", city: "Londres", address: "35 Half Moon St, Mayfair, Londres", stars: 5, latitude: 51.5074, longitude: -0.1419, name: "The Mayfair Townhouse", price: 410, mult: 16, rating: 9.5, roomName: "Cabin Suite", description: "Adresse élégante à Mayfair à deux pas de Green Park et de Piccadilly.", photo: SCENES.london, isLive: false }
+    // Paris (4)
+    { id: "demo-1", city: "Paris", address: "14 Rue des Francs-Bourgeois, Paris", stars: 5, latitude: 48.8566, longitude: 2.3522, name: "Suite Haussmannienne Le Marais", price: 360, marginPct: 18, rating: 9.4, roomName: "Suite Prestige", description: "Établissement de charme au cœur du Marais avec vue sur les toits de Paris, spa privé et petit-déjeuner gourmand.", photo: SCENES.paris, isLive: false },
+    { id: "demo-7", city: "Paris", address: "8 Avenue Montaigne, Paris", stars: 5, latitude: 48.8662, longitude: 2.3045, name: "Hôtel Montaigne Étoile", price: 490, marginPct: 24, rating: 9.6, roomName: "Suite Junior Balcon", description: "Adresse confidentielle du Triangle d'Or avec forte commission partenaire reversée en miles.", photo: SCENES.paris, isLive: false },
+    { id: "demo-8", city: "Paris", address: "22 Boulevard Saint-Germain, Paris", stars: 4, latitude: 48.8505, longitude: 2.3490, name: "Le Saint-Germain Rive Gauche", price: 245, marginPct: 22, rating: 9.0, roomName: "Chambre Deluxe", description: "Hôtel boutique moderne à deux pas de Notre-Dame, excellent ratio miles/€.", photo: SCENES.paris, isLive: false },
+    { id: "demo-9", city: "Paris", address: "45 Rue de la Chaussée d'Antin, Paris", stars: 4, latitude: 48.8732, longitude: 2.3330, name: "Opéra Grand Boulevard Hotel", price: 195, marginPct: 14, rating: 8.7, roomName: "Chambre Supérieure", description: "Idéal pour un séjour shopping ou affaires près de l'Opéra Garnier.", photo: SCENES.paris, isLive: false },
+    // Nice & Côte d'Azur (4)
+    { id: "demo-2", city: "Nice", address: "28 Promenade des Anglais, Nice", stars: 5, latitude: 43.6952, longitude: 7.2588, name: "Terrasse Méditerranée Promenade", price: 310, marginPct: 20, rating: 9.3, roomName: "Chambre Deluxe Vue Mer", description: "Face à la baie des Anges, piscine à débordement chauffée et accès plage privé.", photo: SCENES.nice, isLive: false },
+    { id: "demo-10", city: "Nice", address: "12 Quai des États-Unis, Nice", stars: 4, latitude: 43.6955, longitude: 7.2740, name: "Le Rooftop Baie des Anges", price: 220, marginPct: 26, rating: 9.1, roomName: "Chambre Panoramique", description: "Toit-terrasse avec vue mer à 180°, l'un des meilleurs rendements en miles sur Nice.", photo: SCENES.nice, isLive: false },
+    { id: "demo-11", city: "Nice", address: "4 Rue Masséna, Nice", stars: 4, latitude: 43.6976, longitude: 7.2683, name: "Villa Masséna Boutique", price: 175, marginPct: 15, rating: 8.8, roomName: "Chambre Classique", description: "Emplacement central sur la zone piétonne, à 5 minutes de la plage.", photo: SCENES.nice, isLive: false },
+    { id: "demo-12", city: "Nice", address: "78 Boulevard de Cimiez, Nice", stars: 5, latitude: 43.7195, longitude: 7.2755, name: "Palais Cimiez & Spa", price: 280, marginPct: 28, rating: 9.4, roomName: "Suite Jardin", description: "Calme absolu sur les hauteurs de Nice avec grand parc arboré et spa.", photo: SCENES.nice, isLive: false },
+    // Rome (4)
+    { id: "demo-3", city: "Rome", address: "Via Nazionale 12, Rome", stars: 5, latitude: 41.9028, longitude: 12.4964, name: "Palazzo Montemartini Spa", price: 290, marginPct: 19, rating: 9.2, roomName: "Chambre Supérieure", description: "Palais historique alliant architecture romaine et spa contemporain à quelques minutes du Colisée.", photo: SCENES.rome, isLive: false },
+    { id: "demo-13", city: "Rome", address: "Via Veneto 88, Rome", stars: 5, latitude: 41.9070, longitude: 12.4885, name: "Grand Hotel Via Veneto", price: 340, marginPct: 25, rating: 9.5, roomName: "Suite Dolce Vita", description: "Style Art Déco sur la mythique Via Veneto avec piscine rooftop.", photo: SCENES.rome, isLive: false },
+    { id: "demo-14", city: "Rome", address: "Piazza di Spagna 15, Rome", stars: 4, latitude: 41.9057, longitude: 12.4823, name: "Residenza Trinità dei Monti", price: 215, marginPct: 21, rating: 8.9, roomName: "Chambre Exécutive", description: "À deux pas des marches espagnoles, très bon ratio miles par euro dépensé.", photo: SCENES.rome, isLive: false },
+    { id: "demo-15", city: "Rome", address: "Via del Corso 210, Rome", stars: 4, latitude: 41.9012, longitude: 12.4810, name: "Boutique Corso Centro", price: 165, marginPct: 12, rating: 8.6, roomName: "Chambre Confort", description: "Hôtel urbain élégant au cœur du centre historique de Rome.", photo: SCENES.rome, isLive: false },
+    // Dubaï (4)
+    { id: "demo-4", city: "Dubaï", address: "Downtown Boulevard, Dubaï", stars: 5, latitude: 25.2048, longitude: 55.2708, name: "Address Downtown Skyview", price: 540, marginPct: 22, rating: 9.6, roomName: "Club Room Skyview", description: "Vue panoramique sur la skyline de Downtown et piscine en rooftop.", photo: SCENES.dubai, isLive: false },
+    { id: "demo-16", city: "Dubaï", address: "Palm Jumeirah Crescent, Dubaï", stars: 5, latitude: 25.1124, longitude: 55.1390, name: "The Palm Infinity Resort", price: 420, marginPct: 30, rating: 9.5, roomName: "Ocean Front Suite", description: "Resort balnéaire sur Palm Jumeirah avec commission maximale (30 %) reversée à 90 % en miles.", photo: SCENES.dubai, isLive: false },
+    { id: "demo-17", city: "Dubaï", address: "Dubaï Marina Walk, Dubaï", stars: 5, latitude: 25.0805, longitude: 55.1403, name: "Marina Heights Tower", price: 295, marginPct: 25, rating: 9.1, roomName: "Deluxe Marina View", description: "Tour moderne sur la Marina avec accès direct aux restaurants et à la plage.", photo: SCENES.dubai, isLive: false },
+    { id: "demo-18", city: "Dubaï", address: "Business Bay Canal, Dubaï", stars: 4, latitude: 25.1865, longitude: 55.2644, name: "Canal Bay Design Hotel", price: 180, marginPct: 18, rating: 8.8, roomName: "King Studio", description: "Option moderne au bord du canal à 10 minutes de Burj Khalifa.", photo: SCENES.dubai, isLive: false },
+    // Tokyo (4)
+    { id: "demo-5", city: "Tokyo", address: "Ginza 6-chome, Tokyo", stars: 5, latitude: 35.6762, longitude: 139.7653, name: "The Ginza Edition Sky", price: 470, marginPct: 20, rating: 9.7, roomName: "Premier King Room", description: "Design minimaliste japonais au sommet de Ginza, restaurant étoilé et bar panoramique.", photo: SCENES.tokyo, isLive: false },
+    { id: "demo-19", city: "Tokyo", address: "Shinjuku Nishi-ku, Tokyo", stars: 5, latitude: 35.6896, longitude: 139.6917, name: "Shinjuku Horizon Sanctuary", price: 320, marginPct: 27, rating: 9.4, roomName: "Corner Sky Room", description: "Vue imprenable sur Tokyo et onsen privé, très forte commission partenaire.", photo: SCENES.tokyo, isLive: false },
+    { id: "demo-20", city: "Tokyo", address: "Shibuya Dogenzaka, Tokyo", stars: 4, latitude: 35.6580, longitude: 139.7016, name: "Shibuya Pulse Hotel", price: 210, marginPct: 19, rating: 9.0, roomName: "Urban Queen", description: "Design contemporain à deux pas du célèbre carrefour de Shibuya.", photo: SCENES.tokyo, isLive: false },
+    { id: "demo-21", city: "Tokyo", address: "Asakusa Sumida, Tokyo", stars: 4, latitude: 35.7148, longitude: 139.7967, name: "Asakusa River Retreat", price: 155, marginPct: 15, rating: 8.8, roomName: "Tatami Modern Room", description: "Allie tradition japonaise et confort moderne face à la rivière Sumida.", photo: SCENES.tokyo, isLive: false },
+    // Londres (4)
+    { id: "demo-6", city: "Londres", address: "35 Half Moon St, Mayfair, Londres", stars: 5, latitude: 51.5074, longitude: -0.1419, name: "The Mayfair Townhouse", price: 410, marginPct: 19, rating: 9.5, roomName: "Cabin Suite", description: "Adresse élégante à Mayfair à deux pas de Green Park et de Piccadilly.", photo: SCENES.london, isLive: false },
+    { id: "demo-22", city: "Londres", address: "18 Kensington High St, Londres", stars: 5, latitude: 51.5008, longitude: -0.1918, name: "Kensington Royal Gardens", price: 330, marginPct: 26, rating: 9.3, roomName: "Park View Suite", description: "Face à Hyde Park, l'un des meilleurs rendements miles/€ de Londres.", photo: SCENES.london, isLive: false },
+    { id: "demo-23", city: "Londres", address: "74 Shoreditch High St, Londres", stars: 4, latitude: 51.5246, longitude: -0.0785, name: "Shoreditch Loft House", price: 210, marginPct: 23, rating: 9.0, roomName: "Industrial Loft", description: "Hôtel lifestyle tendance à East London avec rooftop et forte rétrocession en miles.", photo: SCENES.london, isLive: false },
+    { id: "demo-24", city: "Londres", address: "90 Covent Garden, Londres", stars: 4, latitude: 51.5117, longitude: -0.1232, name: "Covent Garden Atelier", price: 260, marginPct: 16, rating: 8.9, roomName: "Atelier Room", description: "Au cœur des théâtres et restaurants de Covent Garden.", photo: SCENES.london, isLive: false }
   ];
 
   var PARTNERS = [
@@ -907,16 +932,19 @@
     return dict[key] || I18N.fr[key] || key;
   }
   function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  var MIN_MARGIN_RATE = 0.05; // 5% marge plancher de référence
-  var CLIENT_COMMISSION_SHARE = 0.85; // 85% de la marge/commission reversée au client (max miles)
-  var MILES_PER_EUR_COMMISSION = 120; // conversion miles par euro reversé au client
+  var DEFAULT_MARGIN_RATE = 0.10; // 10% commission de référence si non fournie par l'API
+  var MAX_ASSUMED_MARGIN = 0.35; // plafond anti-anomalie API (35%)
+  var CLIENT_COMMISSION_SHARE = 0.90; // 90% de la commission reversée au client (10% pour Veloza)
+  var MILES_PER_EUR_COMMISSION = 120; // conversion miles par euro de commission reversé au client
   function computeConservativeMiles(hotel, totalPrice) {
     var base = Number(totalPrice || 0);
     if (base <= 0) return 0;
     var apiMarginPct = Number(hotel && hotel.marginPct ? hotel.marginPct : 0);
-    // On prend la marge la plus faible (planche 5% ou marge API si inférieure) puis on reverse la part maximale au client
-    var baseMarginRate = apiMarginPct > 0 ? Math.min(apiMarginPct / 100, MIN_MARGIN_RATE) : MIN_MARGIN_RATE;
-    var clientShareEur = base * baseMarginRate * CLIENT_COMMISSION_SHARE;
+    var effectiveMarginRate = apiMarginPct > 0
+      ? Math.min(apiMarginPct / 100, MAX_ASSUMED_MARGIN)
+      : DEFAULT_MARGIN_RATE;
+    var totalCommissionEur = base * effectiveMarginRate;
+    var clientShareEur = totalCommissionEur * CLIENT_COMMISSION_SHARE;
     var computedMiles = Math.round(clientShareEur * MILES_PER_EUR_COMMISSION);
     if (hotel && hotel.isLive && Number(hotel.potentialMiles || 0) > 0) {
       return Math.max(computedMiles, Math.round(Number(hotel.potentialMiles)));
@@ -966,6 +994,11 @@
       var ptsB = computeConservativeMiles(b, totalB);
       if (state.sort === "price") return totalA - totalB;
       if (state.sort === "miles") return ptsB - ptsA;
+      if (state.sort === "ratio") {
+        var ratioA = totalA > 0 ? ptsA / totalA : 0;
+        var ratioB = totalB > 0 ? ptsB / totalB : 0;
+        return ratioB - ratioA;
+      }
       return (b.rating || 0) - (a.rating || 0);
     });
     return filtered;
@@ -1090,7 +1123,7 @@
         checkin: checkin || "2027-02-12",
         checkout: checkout || "2027-02-17",
         adults: String(adults || 2),
-        limit: "50"
+        limit: "100"
       });
       var res = await fetch("/api/search?" + params.toString());
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1234,8 +1267,9 @@
       var total = h.isLive ? h.totalPrice : h.price * state.nights;
       var pts = computeConservativeMiles(h, total);
       var fallback = getFallbackPhoto(h.city);
+      var ratio = total > 0 ? (pts / total) : 0;
       var pillHtml = pts > 0
-        ? '<span class="miles-pill num">+' + fmt(pts) + ' ' + (h.isLive ? tr("miles_unit") : tr("pts_unit")) + '</span>'
+        ? '<span class="miles-pill num">+' + fmt(pts) + ' ' + (h.isLive ? tr("miles_unit") : tr("pts_unit")) + ' • ' + ratio.toFixed(1) + 'x / €</span>'
         : '<span class="muted" style="font-size:0.78rem;">Non éligible aux miles</span>';
 
       html += '<article class="card hotel-row">' +
