@@ -907,6 +907,20 @@
     return dict[key] || I18N.fr[key] || key;
   }
   function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  var MIN_MARGIN_RATE = 0.05; // 5% marge minimale conservative
+  var MILES_PER_EUR_MARGIN = 40; // estimation prudente basée sur la marge la plus faible
+  function computeConservativeMiles(hotel, totalPrice) {
+    var base = Number(totalPrice || 0);
+    if (base <= 0) return 0;
+    var apiMarginPct = Number(hotel && hotel.marginPct ? hotel.marginPct : 0);
+    var effectiveMargin = apiMarginPct > 0 ? Math.min(apiMarginPct / 100, MIN_MARGIN_RATE) : MIN_MARGIN_RATE;
+    var conservativeProfit = base * effectiveMargin;
+    var rawMiles = conservativeProfit * MILES_PER_EUR_MARGIN;
+    if (hotel && hotel.isLive && Number(hotel.potentialMiles || 0) > 0) {
+      return Math.max(0, Math.min(Math.round(Number(hotel.potentialMiles)), Math.round(rawMiles)));
+    }
+    return Math.max(0, Math.round(rawMiles));
+  }
   function calcNights(ci, co) {
     var a = Date.parse(ci), b = Date.parse(co);
     return (!isNaN(a) && !isNaN(b) && b > a) ? Math.max(1, Math.round((b - a) / 86400000)) : 5;
@@ -946,8 +960,8 @@
     filtered.sort(function (a, b) {
       var totalA = a.isLive ? a.totalPrice : a.price * state.nights;
       var totalB = b.isLive ? b.totalPrice : b.price * state.nights;
-      var ptsA = a.isLive ? a.potentialMiles : totalA * a.mult;
-      var ptsB = b.isLive ? b.potentialMiles : totalB * b.mult;
+      var ptsA = computeConservativeMiles(a, totalA);
+      var ptsB = computeConservativeMiles(b, totalB);
       if (state.sort === "price") return totalA - totalB;
       if (state.sort === "miles") return ptsB - ptsA;
       return (b.rating || 0) - (a.rating || 0);
@@ -1006,7 +1020,7 @@
       var h = hotels[i];
       if (!h.latitude || !h.longitude) continue;
       var total = h.isLive ? h.totalPrice : h.price * state.nights;
-      var pts = h.isLive ? h.potentialMiles : total * h.mult;
+      var pts = computeConservativeMiles(h, total);
       var icon = L.divIcon({
         className: "",
         html: '<div class="vz-pin">' + fmt(total) + ' €</div>',
@@ -1216,7 +1230,7 @@
     for (var i = 0; i < slice.length; i++) {
       var h = slice[i];
       var total = h.isLive ? h.totalPrice : h.price * state.nights;
-      var pts = h.isLive ? h.potentialMiles : total * h.mult;
+      var pts = computeConservativeMiles(h, total);
       var fallback = getFallbackPhoto(h.city);
       var pillHtml = pts > 0
         ? '<span class="miles-pill num">+' + fmt(pts) + ' ' + (h.isLive ? tr("miles_unit") : tr("pts_unit")) + '</span>'
@@ -1259,7 +1273,7 @@
     if (!hotel) return;
     var nights = Math.max(1, state.nights || 5);
     var total = hotel.isLive ? hotel.totalPrice : hotel.price * nights;
-    var pts = hotel.isLive ? hotel.potentialMiles : total * hotel.mult;
+    var pts = computeConservativeMiles(hotel, total);
     state.pendingHotel = { hotel: hotel, nights: nights, total: total, pts: pts };
 
     document.getElementById("modalPhoto").src = hotel.photo || getFallbackPhoto(hotel.city);
