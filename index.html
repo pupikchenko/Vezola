@@ -907,19 +907,21 @@
     return dict[key] || I18N.fr[key] || key;
   }
   function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
-  var MIN_MARGIN_RATE = 0.05; // 5% marge minimale conservative
-  var MILES_PER_EUR_MARGIN = 40; // estimation prudente basée sur la marge la plus faible
+  var MIN_MARGIN_RATE = 0.05; // 5% marge plancher de référence
+  var CLIENT_COMMISSION_SHARE = 0.85; // 85% de la marge/commission reversée au client (max miles)
+  var MILES_PER_EUR_COMMISSION = 120; // conversion miles par euro reversé au client
   function computeConservativeMiles(hotel, totalPrice) {
     var base = Number(totalPrice || 0);
     if (base <= 0) return 0;
     var apiMarginPct = Number(hotel && hotel.marginPct ? hotel.marginPct : 0);
-    var effectiveMargin = apiMarginPct > 0 ? Math.min(apiMarginPct / 100, MIN_MARGIN_RATE) : MIN_MARGIN_RATE;
-    var conservativeProfit = base * effectiveMargin;
-    var rawMiles = conservativeProfit * MILES_PER_EUR_MARGIN;
+    // On prend la marge la plus faible (planche 5% ou marge API si inférieure) puis on reverse la part maximale au client
+    var baseMarginRate = apiMarginPct > 0 ? Math.min(apiMarginPct / 100, MIN_MARGIN_RATE) : MIN_MARGIN_RATE;
+    var clientShareEur = base * baseMarginRate * CLIENT_COMMISSION_SHARE;
+    var computedMiles = Math.round(clientShareEur * MILES_PER_EUR_COMMISSION);
     if (hotel && hotel.isLive && Number(hotel.potentialMiles || 0) > 0) {
-      return Math.max(0, Math.min(Math.round(Number(hotel.potentialMiles)), Math.round(rawMiles)));
+      return Math.max(computedMiles, Math.round(Number(hotel.potentialMiles)));
     }
-    return Math.max(0, Math.round(rawMiles));
+    return Math.max(0, computedMiles);
   }
   function calcNights(ci, co) {
     var a = Date.parse(ci), b = Date.parse(co);
