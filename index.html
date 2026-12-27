@@ -513,7 +513,7 @@
           <form class="search-bar" onsubmit="submitSearch(event, 'home')">
             <div class="search-field">
               <label for="homeDest" data-i18n="lbl_dest">Destination</label>
-              <input id="homeDest" type="text" value="Paris" list="citiesList">
+              <input id="homeDest" type="text" value="Paris" list="citiesList" placeholder="Toutes les villes du monde…">
             </div>
             <div class="search-field">
               <label for="homeCheckin" data-i18n="lbl_checkin">Arrivée</label>
@@ -576,7 +576,7 @@
       <form class="search-bar" onsubmit="submitSearch(event, 'hotels')">
         <div class="search-field">
           <label for="hotelsDest" data-i18n="lbl_dest">Destination</label>
-          <input id="hotelsDest" type="text" value="Paris" list="citiesList">
+          <input id="hotelsDest" type="text" value="Paris" list="citiesList" placeholder="Toutes les villes du monde…">
         </div>
         <div class="search-field">
           <label for="hotelsCheckin" data-i18n="lbl_checkin">Arrivée</label>
@@ -773,7 +773,18 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <datalist id="citiesList">
-    <option value="Paris"><option value="Nice"><option value="Rome"><option value="Dubaï"><option value="Tokyo"><option value="Londres">
+    <option value="Paris"><option value="Nice"><option value="Lyon"><option value="Marseille"><option value="Cannes"><option value="Bordeaux"><option value="Strasbourg"><option value="Toulouse">
+    <option value="Londres"><option value="Manchester"><option value="Édimbourg"><option value="Dublin">
+    <option value="Rome"><option value="Milan"><option value="Venise"><option value="Florence"><option value="Naples"><option value="Turin">
+    <option value="Barcelone"><option value="Madrid"><option value="Séville"><option value="Valence"><option value="Palma de Majorque"><option value="Ibiza">
+    <option value="Lisbonne"><option value="Porto"><option value="Faro">
+    <option value="Amsterdam"><option value="Bruxelles"><option value="Genève"><option value="Zurich"><option value="Vienne"><option value="Prague"><option value="Budapest">
+    <option value="Berlin"><option value="Munich"><option value="Francfort"><option value="Hambourg">
+    <option value="Athènes"><option value="Santorin"><option value="Mykonos"><option value="Crète"><option value="Istanbul">
+    <option value="Dubaï"><option value="Abu Dhabi"><option value="Doha"><option value="Marrakech"><option value="Casablanca"><option value="Le Caire">
+    <option value="New York"><option value="Miami"><option value="Los Angeles"><option value="San Francisco"><option value="Las Vegas"><option value="Chicago"><option value="Montréal"><option value="Toronto">
+    <option value="Tokyo"><option value="Kyoto"><option value="Osaka"><option value="Séoul"><option value="Bangkok"><option value="Phuket"><option value="Koh Samui"><option value="Singapour"><option value="Bali"><option value="Hong Kong"><option value="Sydney">
+    <option value="Maldives"><option value="Île Maurice"><option value="Seychelles"><option value="Cancún"><option value="Rio de Janeiro"><option value="Buenos Aires">
   </datalist>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -819,11 +830,38 @@
   };
 
   var CITY_COUNTRY = {
-    paris: "FR", nice: "FR", lyon: "FR", marseille: "FR", cannes: "FR",
-    rome: "IT", roma: "IT", milan: "IT", venise: "IT", florence: "IT",
-    londres: "GB", london: "GB", madrid: "ES", barcelone: "ES", barcelona: "ES",
-    berlin: "DE", munich: "DE", dubai: "AE", "dubaï": "AE", tokyo: "JP"
+    paris: "FR", nice: "FR", lyon: "FR", marseille: "FR", cannes: "FR", bordeaux: "FR", strasbourg: "FR", toulouse: "FR",
+    londres: "GB", london: "GB", manchester: "GB", edimbourg: "GB", "édimbourg": "GB", edinburgh: "GB", dublin: "IE",
+    rome: "IT", roma: "IT", milan: "IT", milano: "IT", venise: "IT", venice: "IT", florence: "IT", naples: "IT", turin: "IT",
+    barcelone: "ES", barcelona: "ES", madrid: "ES", seville: "ES", "séville": "ES", valence: "ES", valencia: "ES", ibiza: "ES", "palma de majorque": "ES", palma: "ES",
+    lisbonne: "PT", lisbon: "PT", porto: "PT", faro: "PT",
+    amsterdam: "NL", bruxelles: "BE", brussels: "BE", geneve: "CH", "genève": "CH", zurich: "CH", vienne: "AT", vienna: "AT", prague: "CZ", budapest: "HU",
+    berlin: "DE", munich: "DE", francfort: "DE", frankfurt: "DE", hambourg: "DE", hamburg: "DE",
+    athenes: "GR", "athènes": "GR", santorin: "GR", mykonos: "GR", crete: "GR", "crète": "GR", istanbul: "TR",
+    dubai: "AE", "dubaï": "AE", "abu dhabi": "AE", doha: "QA", marrakech: "MA", casablanca: "MA", "le caire": "EG", cairo: "EG",
+    "new york": "US", miami: "US", "los angeles": "US", "san francisco": "US", "las vegas": "US", chicago: "US",
+    montreal: "CA", "montréal": "CA", toronto: "CA",
+    tokyo: "JP", kyoto: "JP", osaka: "JP", seoul: "KR", "séoul": "KR",
+    bangkok: "TH", phuket: "TH", "koh samui": "TH", singapour: "SG", singapore: "SG", bali: "ID", "hong kong": "HK", sydney: "AU",
+    maldives: "MV", "ile maurice": "MU", "île maurice": "MU", seychelles: "SC", cancun: "MX", "cancún": "MX", "rio de janeiro": "BR", "buenos aires": "AR"
   };
+
+  async function resolveCountryCodeAsync(city) {
+    var key = (city || "").trim().toLowerCase();
+    if (CITY_COUNTRY[key]) return CITY_COUNTRY[key];
+    try {
+      var res = await fetch("https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=" + encodeURIComponent(city));
+      if (res.ok) {
+        var rows = await res.json();
+        if (rows && rows[0] && rows[0].address && rows[0].address.country_code) {
+          var cc = String(rows[0].address.country_code).toUpperCase();
+          CITY_COUNTRY[key] = cc;
+          return cc;
+        }
+      }
+    } catch (e) {}
+    return "";
+  }
 
   var I18N = {
     fr: {
@@ -1117,14 +1155,16 @@
     state.visibleCount = PAGE_SIZE;
     renderHotels(true);
     try {
+      var resolvedCountry = await resolveCountryCodeAsync(city);
       var params = new URLSearchParams({
         city: city || "Paris",
-        country: getCountryCode(city),
         checkin: checkin || "2027-02-12",
         checkout: checkout || "2027-02-17",
         adults: String(adults || 2),
-        limit: "100"
+        limit: "500",
+        offset: "0"
       });
+      if (resolvedCountry) params.set("country", resolvedCountry);
       var res = await fetch("/api/search?" + params.toString());
       if (!res.ok) throw new Error("HTTP " + res.status);
       var data = await res.json();
