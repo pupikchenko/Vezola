@@ -1,1057 +1,1477 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Veloza — Hôtels & Miles aériens convertibles</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <style>
-    :root {
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --ink: #111315;
-      --muted: #5b626c;
-      --line: #e4e7ec;
-      --accent: #0f5c4c;
-      --accent-soft: #e6f3ef;
-      --dark: #0f1114;
-      --radius: 14px;
-      --shadow: 0 8px 28px rgba(17, 19, 21, 0.06);
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.45;
-    }
-    a { color: inherit; text-decoration: none; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VELOZA — Hôtels &amp; Miles</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+  :root {
+    --bg: #F4F5F6;
+    --surface: #FFFFFF;
+    --surface-soft: #ECEEF1;
+    --text: #111315;
+    --text-muted: #525860;
+    --border: #C5CBD2;
+    --border-light: #DFE3E8;
+    --brand: #111315;
+    --brand-hover: #272B30;
+    --charcoal-mid: #1C1F24;
+    --charcoal-border: #2E333A;
+    --graphite-slate: #3F444B;
+    --accent: #8A5A1E;
+    --accent-soft: #F3ECE1;
+    --neutral-badge: #1F2429;
+    --neutral-badge-soft: #E5E8EC;
+    --red: #8F2424;
+    --red-soft: #F9E6E6;
+    --gold: #D6A85C;
+    --shadow-sm: 0 1px 2px rgba(17, 19, 21, 0.08);
+    --shadow-md: 0 10px 28px rgba(17, 19, 21, 0.16);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
 
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-    }
-    .nav {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      font-size: 1.3rem;
-      font-weight: 900;
-      letter-spacing: -0.04em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .brand-badge {
-      font-size: 0.72rem;
-      font-weight: 800;
-      background: var(--accent-soft);
-      color: var(--accent);
-      padding: 3px 8px;
-      border-radius: 999px;
-      letter-spacing: 0.02em;
-    }
-    .nav-tabs {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .tab-btn {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .tab-btn:hover { border-color: #c5cbd3; }
-    .tab-btn.active {
-      background: var(--ink);
-      color: #fff;
-      border-color: var(--ink);
-    }
-    .balance-chip {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 800;
-      font-size: 0.84rem;
-      padding: 7px 12px;
-      border-radius: 999px;
-      border: 1px solid #cce7df;
-    }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    /* Main */
-    main {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 20px 20px 72px;
-    }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+  html, body {
+    width: 100%;
+    overflow-x: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
 
-    /* Hero */
-    .hero {
-      background: linear-gradient(135deg, #111315 0%, #1d2825 100%);
-      color: #fff;
-      border-radius: 20px;
-      padding: 28px 28px 24px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
-    }
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.45rem, 2.6vw, 2.05rem);
-      letter-spacing: -0.03em;
-    }
-    .hero p {
-      margin: 0 0 18px;
-      color: rgba(255, 255, 255, 0.78);
-      font-size: 0.96rem;
-      max-width: 680px;
-    }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text-muted); font-size: 0.9rem; }
 
-    /* Search Bar */
-    .search-bar {
-      background: #fff;
-      border-radius: 14px;
-      padding: 10px;
-      display: grid;
-      grid-template-columns: 1.8fr 1fr 1fr 0.8fr 1fr auto;
-      gap: 8px;
-      align-items: center;
-      color: var(--ink);
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 2px 6px;
-    }
-    .field label {
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-    }
-    .field input, .field select {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 0.92rem;
-      color: var(--ink);
-      background: #fff;
-      width: 100%;
-    }
-    .btn-primary {
-      background: var(--ink);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 12px 20px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: opacity 0.15s ease;
-    }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-accent {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .btn-ghost {
-      background: var(--surface);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-    }
+  .container {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px 16px 96px;
+  }
+  @media (min-width: 768px) {
+    .container { padding: 24px 24px 56px; }
+  }
 
-    /* Quick destinations */
-    .quick-cities {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-    .city-chip {
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .city-chip:hover { background: rgba(255, 255, 255, 0.22); }
+  /* TOPBAR */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--brand);
+    border-bottom: 1px solid var(--charcoal-border);
+    color: #FFFFFF;
+  }
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    height: 60px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    cursor: pointer;
+    font-family: var(--font);
+    flex-shrink: 0;
+  }
+  .brand-mark {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: #FFFFFF; color: var(--brand);
+    display: grid; place-items: center; font-weight: 900; font-size: 1rem;
+  }
+  .brand-name { font-weight: 900; font-size: 1.05rem; letter-spacing: 0.08em; }
+  .top-nav { display: none; align-items: center; gap: 4px; }
+  @media (min-width: 768px) { .top-nav { display: flex; } }
+  .top-nav-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 13px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: rgba(255, 255, 255, 0.78);
+    font-family: var(--font); font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .top-nav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+  .top-nav-btn.active { background: #FFFFFF; color: var(--brand); font-weight: 700; }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .lang-select {
+    background: var(--charcoal-mid); color: #FFFFFF;
+    border: 1px solid var(--graphite-slate); border-radius: 8px;
+    padding: 6px 10px; font-family: var(--font); font-size: 0.82rem; font-weight: 700;
+    cursor: pointer;
+  }
 
-    /* Filters bar */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .status-text {
-      font-size: 0.9rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .filters {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-    .filters select {
-      border: 1px solid var(--line);
-      background: #fff;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--ink);
-    }
+  /* MOBILE BOTTOM NAV */
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--brand); border-top: 1px solid var(--charcoal-border);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (min-width: 768px) { .bottom-nav { display: none; } }
+  .bottom-nav-inner {
+    max-width: 640px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(5, 1fr); padding: 5px 4px;
+  }
+  .nav-btn {
+    border: none; background: transparent; color: rgba(255, 255, 255, 0.72);
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 6px 2px; border-radius: 8px; font-family: var(--font);
+    font-size: 0.65rem; font-weight: 600; cursor: pointer;
+  }
+  .nav-btn.active { color: var(--gold); font-weight: 700; background: rgba(255,255,255,0.06); }
 
-    /* Split layout: list + map */
-    .results-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 18px;
-      align-items: start;
-    }
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 14px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-    .card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow);
-    }
-    .card-img-wrap {
-      position: relative;
-      height: 162px;
-      background: #e5e7eb;
-    }
-    .card-img-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .rating-badge {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: rgba(17, 19, 21, 0.82);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 8px;
-    }
-    .live-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(15, 92, 76, 0.9);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 999px;
-    }
-    .card-body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex: 1;
-    }
-    .miles-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 800;
-      font-size: 0.8rem;
-      padding: 4px 9px;
-      border-radius: 999px;
-      width: fit-content;
-    }
-    .card-title {
-      font-weight: 800;
-      font-size: 1rem;
-      margin: 0;
-    }
-    .card-meta {
-      color: var(--muted);
-      font-size: 0.83rem;
-    }
-    .card-footer {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .price-block .total {
-      font-weight: 900;
-      font-size: 1.08rem;
-    }
-    .price-block .per-night {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
+  /* PANELS & HERO */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .hero {
+    position: relative; width: 100%; overflow: hidden; min-height: 410px;
+    display: flex; align-items: flex-end;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--charcoal-mid) 55%, var(--graphite-slate) 100%);
+    box-shadow: var(--shadow-md);
+  }
+  .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-scrim {
+    position: relative; z-index: 2; width: 100%; padding: 36px 0 28px;
+    background: linear-gradient(to top, rgba(17,19,21,0.94) 0%, rgba(17,19,21,0.58) 58%, rgba(17,19,21,0.16) 100%);
+    color: #FFFFFF;
+  }
+  .hero-inner { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+  @media (min-width: 768px) {
+    .hero { min-height: 460px; }
+    .hero-scrim { padding: 48px 0 36px; }
+    .hero-inner { padding: 0 24px; }
+  }
+  .hero-badge {
+    display: inline-block; background: rgba(214,168,92,0.18);
+    border: 1px solid rgba(214,168,92,0.55); color: var(--gold);
+    padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; margin-bottom: 12px;
+  }
+  .hero h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; max-width: 820px; margin-bottom: 8px; }
+  @media (min-width: 768px) { .hero h1 { font-size: 2.15rem; } }
+  .hero p { color: rgba(255,255,255,0.88); font-size: 0.95rem; max-width: 680px; margin-bottom: 20px; }
 
-    /* Map panel */
-    .map-panel {
-      position: sticky;
-      top: 76px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-    #hotelsMap {
-      width: 100%;
-      height: 560px;
-      background: #e9edf2;
-    }
-    #hotelsMap.dark-tiles .leaflet-tile-pane {
-      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(45%);
-    }
-    .map-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-top: 1px solid var(--line);
-      font-size: 0.8rem;
-      color: var(--muted);
-      flex-wrap: wrap;
-    }
-    .vz-pin {
-      background: #111315;
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.76rem;
-      padding: 4px 8px;
-      border-radius: 999px;
-      border: 2px solid #fff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      white-space: nowrap;
-      transform: translate(-50%, -50%);
-    }
+  /* SEARCH BAR */
+  .search-bar {
+    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: stretch;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-md); overflow-x: auto; box-shadow: var(--shadow-sm);
+  }
+  .search-field {
+    flex: 1 1 0; min-width: 145px; padding: 9px 12px;
+    border-right: 1px solid var(--border-light);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .search-field label {
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 2px;
+  }
+  .search-field input, .search-field select {
+    width: 100%; border: none; background: transparent; color: var(--text);
+    font-family: var(--font); font-size: 0.86rem; font-weight: 600; outline: none;
+  }
+  .search-submit {
+    flex: 0 0 auto; border: none; background: var(--brand); color: #FFFFFF;
+    padding: 0 22px; font-family: var(--font); font-size: 0.88rem; font-weight: 700; cursor: pointer;
+  }
+  .search-submit:hover { background: var(--brand-hover); }
 
-    /* Surface cards for Exchange / Bookings */
-    .section-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-    }
-    .partners-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 16px;
-    }
-    .partner-card {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: #fafbfc;
-    }
-    .partner-card strong { font-size: 0.96rem; }
-    .partner-card .ratio {
-      color: var(--accent);
-      font-weight: 800;
-      font-size: 0.84rem;
-    }
-    .convert-form {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr auto;
-      gap: 12px;
-      align-items: end;
-      margin-top: 18px;
-    }
-    .bookings-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .booking-item {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+  /* CARDS & GRIDS */
+  .section-block { margin-top: 28px; }
+  .section-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .section-head h2 { font-size: 1.3rem; font-weight: 800; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border-light);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-sm);
+  }
+  .steps-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 768px) { .steps-grid { grid-template-columns: repeat(3, 1fr); } }
+  .step-card { padding: 18px; }
+  .step-num {
+    display: inline-grid; place-items: center; width: 28px; height: 28px;
+    border-radius: 999px; background: var(--brand); color: #FFFFFF;
+    font-size: 0.82rem; font-weight: 800; margin-bottom: 10px;
+  }
+  .step-card h3 { font-size: 0.98rem; font-weight: 700; margin-bottom: 4px; }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 19, 21, 0.58);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 120;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      border-radius: 18px;
-      max-width: 520px;
-      width: 100%;
-      overflow: hidden;
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.3);
-    }
-    .modal img {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
-      display: block;
-    }
-    .modal-body { padding: 20px; }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      margin-top: 18px;
-    }
+  .featured-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 640px) { .featured-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .featured-grid { grid-template-columns: repeat(3, 1fr); } }
+  .featured-card { overflow: hidden; display: flex; flex-direction: column; }
+  .featured-thumb {
+    width: 100%; height: 192px; object-fit: cover; display: block;
+    background: var(--charcoal-mid); cursor: pointer; transition: transform 0.2s ease;
+  }
+  .featured-thumb:hover { opacity: 0.93; }
+  .featured-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
 
-    /* Responsive */
-    @media (max-width: 1060px) {
-      .search-bar { grid-template-columns: 1fr 1fr 1fr; }
+  /* HOTELS SPLIT LAYOUT (LIST + INTERACTIVE MAP) */
+  .sort-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 16px;
+  }
+  .sort-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 7px 13px; border-radius: 999px; font-family: var(--font);
+    font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .sort-btn.active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
+  .live-badge {
+    margin-left: auto; font-size: 0.75rem; font-weight: 700; padding: 4px 10px;
+    border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text-muted);
+  }
+  .live-badge.is-live { background: var(--neutral-badge); border-color: var(--neutral-badge); color: var(--gold); }
+
+  .map-toggle-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--brand); background: var(--brand); color: #FFFFFF;
+    padding: 7px 14px; border-radius: 999px; font-family: var(--font);
+    font-size: 0.82rem; font-weight: 700; cursor: pointer;
+  }
+  @media (min-width: 1024px) {
+    .map-toggle-btn { display: none; }
+  }
+
+  .hotels-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .hotels-layout {
+      grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.95fr);
     }
-    @media (max-width: 900px) {
-      .results-grid { grid-template-columns: 1fr; }
-      .map-panel { position: static; }
-      #hotelsMap { height: 380px; }
-      .convert-form { grid-template-columns: 1fr; }
+  }
+
+  .map-panel {
+    display: none;
+    position: sticky;
+    top: 76px;
+    height: calc(100vh - 104px);
+    min-height: 460px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--charcoal-mid);
+    box-shadow: var(--shadow-sm);
+  }
+  @media (min-width: 1024px) {
+    .map-panel { display: block; }
+  }
+  .hotels-layout.mobile-map-open .map-panel {
+    display: block;
+    position: relative;
+    top: 0;
+    height: 440px;
+  }
+  .hotels-layout.mobile-map-open .list-panel {
+    display: none;
+  }
+  #hotelsMap {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  #hotelsMap .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) saturate(45%);
+  }
+
+  /* Custom Leaflet price pins */
+  .vz-pin {
+    background: #111315;
+    color: #FFFFFF;
+    border: 1.5px solid #D6A85C;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-family: var(--font);
+    font-size: 0.74rem;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    transition: transform 0.12s ease, background 0.12s ease;
+  }
+  .vz-pin:hover, .vz-pin.active {
+    background: #D6A85C;
+    color: #111315;
+    border-color: #111315;
+    transform: scale(1.08);
+    z-index: 999 !important;
+  }
+
+  .hotel-list { display: flex; flex-direction: column; gap: 14px; }
+  .hotel-row { display: flex; flex-direction: column; overflow: hidden; }
+  @media (min-width: 700px) { .hotel-row { flex-direction: row; } }
+  .hotel-row-img-wrap {
+    position: relative; flex-shrink: 0; cursor: pointer; overflow: hidden;
+    background: var(--charcoal-mid);
+  }
+  .hotel-row-img {
+    width: 100%; height: 204px; object-fit: cover; display: block;
+    transition: transform 0.25s ease;
+  }
+  .hotel-row-img-wrap:hover .hotel-row-img { transform: scale(1.04); }
+  .photo-hint {
+    position: absolute; bottom: 8px; left: 8px;
+    background: rgba(17,19,21,0.78); color: #FFFFFF;
+    padding: 3px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  @media (min-width: 700px) {
+    .hotel-row-img-wrap { width: 220px; }
+    .hotel-row-img { width: 220px; height: 100%; min-height: 176px; }
+  }
+  .hotel-row-main {
+    flex: 1; padding: 14px 16px; display: flex; flex-direction: column;
+    justify-content: space-between; gap: 8px;
+  }
+  .hotel-row-side {
+    padding: 12px 16px; border-top: 1px solid var(--border-light);
+    background: var(--surface-soft); display: flex; flex-direction: row;
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  @media (min-width: 700px) {
+    .hotel-row-side {
+      width: 165px; border-top: none; border-left: 1px solid var(--border-light);
+      flex-direction: column; align-items: flex-end; justify-content: center; text-align: right;
     }
-    @media (max-width: 600px) {
-      .search-bar { grid-template-columns: 1fr; }
-    }
-  </style>
+  }
+
+  .miles-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid #E6CFA0; padding: 4px 10px;
+    border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+  }
+
+  .scroll-sentinel {
+    padding: 18px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid transparent; border-radius: var(--radius-sm);
+    font-family: var(--font); font-weight: 700; cursor: pointer; text-decoration: none;
+  }
+  .btn-primary { background: var(--brand); color: #FFFFFF; padding: 10px 16px; font-size: 0.88rem; }
+  .btn-primary:hover { background: var(--brand-hover); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); padding: 8px 14px; font-size: 0.84rem; }
+  .btn-danger-outline { background: var(--surface); color: var(--red); border-color: #E2A8A8; padding: 7px 12px; font-size: 0.8rem; }
+  .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
+
+  /* BOOKINGS, EXCHANGE, PROFILE */
+  .subtabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .subtab {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 8px 14px; border-radius: 999px; font-family: var(--font); font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .subtab.active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
+  .booking-card { padding: 16px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 12px; }
+  @media (min-width: 768px) { .booking-card { flex-direction: row; align-items: center; justify-content: space-between; } }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .badge-pending { background: var(--accent-soft); color: var(--accent); }
+  .badge-valid { background: var(--neutral-badge-soft); color: var(--neutral-badge); }
+  .badge-cancel { background: var(--red-soft); color: var(--red); }
+
+  .exchange-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+  @media (min-width: 900px) { .exchange-grid { grid-template-columns: 1.25fr 1fr; align-items: start; } }
+  .partners-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 600px) { .partners-grid { grid-template-columns: repeat(3, 1fr); } }
+  .partner-card {
+    border: 1.5px solid var(--border-light); background: var(--surface);
+    border-radius: var(--radius-md); padding: 14px 12px; text-align: left; cursor: pointer; font-family: var(--font);
+  }
+  .partner-card.selected { border-color: var(--brand); background: var(--surface-soft); }
+
+  .kpi-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 18px; }
+  @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  .kpi-card { padding: 16px; }
+  .kpi-label { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+  .kpi-value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; }
+  .form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 768px) { .form-grid { grid-template-columns: repeat(3, 1fr); } }
+  .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text); font-family: var(--font); font-size: 0.9rem;
+  }
+  .table-wrap { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--radius-md); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { padding: 11px 14px; border-bottom: 1px solid var(--border-light); text-align: left; }
+  th { background: var(--surface-soft); font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); }
+
+  /* MODALS & TOAST */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 60; background: rgba(17,19,21,0.74);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 600px; max-height: 92vh; overflow-y: auto;
+    background: var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-md);
+  }
+  .modal-head {
+    position: sticky; top: 0; z-index: 2;
+    background: var(--brand); color: #FFFFFF; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-photo { width: 100%; height: 240px; object-fit: cover; display: block; background: var(--charcoal-mid); }
+  .modal-body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .detail-meta-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .detail-box {
+    padding: 10px 12px; border-radius: 10px;
+    background: var(--surface-soft); border: 1px solid var(--border-light);
+  }
+  .detail-box-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+  .detail-box-val { font-size: 0.96rem; font-weight: 800; margin-top: 2px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) translateY(20px);
+    opacity: 0; pointer-events: none; z-index: 70; background: var(--brand); color: #FFFFFF;
+    border: 1px solid var(--graphite-slate); padding: 10px 16px; border-radius: 999px;
+    font-size: 0.85rem; font-weight: 600; box-shadow: var(--shadow-md);
+    transition: opacity 0.2s ease, transform 0.2s ease; max-width: 92vw;
+  }
+  @media (min-width: 768px) { .toast { bottom: 24px; } }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
 </head>
 <body>
-  <header>
-    <div class="nav">
-      <div class="brand" id="brandHome">VELOZA <span class="brand-badge">Miles</span></div>
-      <div class="nav-tabs">
-        <button class="tab-btn active" data-tab="searchTab">Rechercher</button>
-        <button class="tab-btn" data-tab="convertTab">Échanger</button>
-        <button class="tab-btn" data-tab="bookingsTab">Mes réservations (<span id="bookingsCount">0</span>)</button>
-      </div>
-      <div class="balance-chip"><span id="headerBalance">12 400</span> miles</div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" type="button" onclick="switchTab('accueil')">
+        <span class="brand-mark">V</span>
+        <span class="brand-name">VELOZA</span>
+      </button>
+
+      <nav class="top-nav" aria-label="Navigation principale">
+        <button class="top-nav-btn active" type="button" data-tab="accueil" onclick="switchTab('accueil')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+          <span data-i18n="nav_home">Accueil</span>
+        </button>
+        <button class="top-nav-btn" type="button" data-tab="hotels" onclick="switchTab('hotels')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8"/><path d="M5 10V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M3 16h18"/></svg>
+          <span data-i18n="nav_hotels">Hôtels</span>
+        </button>
+        <button class="top-nav-btn" type="button" data-tab="echanger" onclick="switchTab('echanger')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+          <span data-i18n="nav_exchange">Échanger</span>
+        </button>
+        <button class="top-nav-btn" type="button" data-tab="reservations" onclick="switchTab('reservations')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span data-i18n="nav_bookings">Réservations</span>
+        </button>
+        <button class="top-nav-btn" type="button" data-tab="profil" onclick="switchTab('profil')">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <span data-i18n="nav_profile">Profil</span>
+        </button>
+      </nav>
+
+      <select id="langSelect" class="lang-select" aria-label="Langue" onchange="setLanguage(this.value)">
+        <option value="fr" selected>FR</option>
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+        <option value="it">IT</option>
+        <option value="de">DE</option>
+      </select>
     </div>
   </header>
 
-  <main>
-    <!-- ONGLET RECHERCHER -->
-    <section id="searchTab" class="tab-panel active">
-      <div class="hero">
-        <h1>Réservez vos hôtels, cumulez un maximum de miles convertibles.</h1>
-        <p>Commission Veloza ultra-réduite pour maximiser votre retour en miles aériens sur Flying Blue, Avios, Iberia Plus, Miles & More, Etihad Guest et ALL Accor.</p>
-        <form class="search-bar" id="searchForm">
-          <div class="field">
-            <label for="cityInput">Destination</label>
-            <input id="cityInput" type="text" value="Paris" placeholder="Paris, Nice, Rome, Madrid..." />
+  <!-- 1. ACCUEIL -->
+  <section id="tab-accueil" class="tab-panel active">
+    <div class="hero">
+      <img id="heroArtwork" class="hero-art" alt="Piscine à débordement méditerranéenne au coucher du soleil">
+      <div class="hero-scrim">
+        <div class="hero-inner">
+          <span class="hero-badge" data-i18n="hero_badge">5 nuits réservées dans cet hôtel et vous avez un billet en Business Class</span>
+          <h1 data-i18n="hero_title">5 nuits réservées dans cet hôtel et vous avez un billet en Business Class.</h1>
+          <p data-i18n="hero_sub">Tarifs publics alignés sur les grandes plateformes, cumulez des miles aériens sans carte bancaire imposée.</p>
+
+          <form class="search-bar" onsubmit="submitSearch(event, 'home')">
+            <div class="search-field">
+              <label for="homeDest" data-i18n="lbl_dest">Destination</label>
+              <input id="homeDest" type="text" value="Paris" list="citiesList">
+            </div>
+            <div class="search-field">
+              <label for="homeCheckin" data-i18n="lbl_checkin">Arrivée</label>
+              <input id="homeCheckin" type="date" value="2027-02-12">
+            </div>
+            <div class="search-field">
+              <label for="homeCheckout" data-i18n="lbl_checkout">Départ</label>
+              <input id="homeCheckout" type="date" value="2027-02-17">
+            </div>
+            <div class="search-field">
+              <label for="homeGuests" data-i18n="lbl_guests">Voyageurs</label>
+              <select id="homeGuests">
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+            <button type="submit" class="search-submit" data-i18n="btn_search">Rechercher</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="section-block">
+        <div class="section-head"><h2 data-i18n="how_title">Comment ça marche</h2></div>
+        <div class="steps-grid">
+          <div class="card step-card">
+            <div class="step-num">1</div>
+            <h3 data-i18n="step1_t">Réservez au tarif public</h3>
+            <p class="muted" data-i18n="step1_d">Choisissez parmi nos hôtels partenaires au même prix que sur les sites classiques.</p>
           </div>
-          <div class="field">
-            <label for="checkInInput">Arrivée</label>
-            <input id="checkInInput" type="date" />
+          <div class="card step-card">
+            <div class="step-num">2</div>
+            <h3 data-i18n="step2_t">Cumulez des points VELOZA</h3>
+            <p class="muted" data-i18n="step2_d">Vos points sont affichés dès la réservation et validés après le départ.</p>
           </div>
-          <div class="field">
-            <label for="nightsSelect">Nuits</label>
-            <select id="nightsSelect">
-              <option value="1">1 nuit</option>
-              <option value="2" selected>2 nuits</option>
-              <option value="3">3 nuits</option>
-              <option value="4">4 nuits</option>
-              <option value="5">5 nuits</option>
-              <option value="7">7 nuits</option>
-            </select>
+          <div class="card step-card">
+            <div class="step-num">3</div>
+            <h3 data-i18n="step3_t">Transférez en miles</h3>
+            <p class="muted" data-i18n="step3_d">Convertissez vers Flying Blue, Avios, Miles &amp; More ou ALL Accor.</p>
           </div>
-          <div class="field">
-            <label for="guestsSelect">Voyageurs</label>
-            <select id="guestsSelect">
-              <option value="1">1 adulte</option>
-              <option value="2" selected>2 adultes</option>
-              <option value="3">3 adultes</option>
-              <option value="4">4 adultes</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="programSelect">Programme cible</label>
-            <select id="programSelect">
-              <option value="Flying Blue">Flying Blue (1:1)</option>
-              <option value="British Airways Avios">BA Avios (1:1)</option>
-              <option value="Iberia Plus">Iberia Plus (1:1)</option>
-              <option value="Miles & More">Miles & More (1:1)</option>
-              <option value="Etihad Guest">Etihad Guest (1:1)</option>
-              <option value="ALL Accor">ALL Accor (1,5:1)</option>
-            </select>
-          </div>
-          <button type="submit" class="btn-primary">Rechercher</button>
-        </form>
-        <div class="quick-cities">
-          <button type="button" class="city-chip" data-city="Paris">Paris</button>
-          <button type="button" class="city-chip" data-city="Nice">Nice</button>
-          <button type="button" class="city-chip" data-city="Rome">Rome</button>
-          <button type="button" class="city-chip" data-city="Madrid">Madrid</button>
-          <button type="button" class="city-chip" data-city="Lisbonne">Lisbonne</button>
-          <button type="button" class="city-chip" data-city="Barcelone">Barcelone</button>
         </div>
       </div>
 
-      <div class="toolbar">
-        <div class="status-text" id="statusText">Chargement des établissements…</div>
-        <div class="filters">
-          <select id="sortSelect" aria-label="Trier les résultats">
-            <option value="miles_desc">Tri : Plus de miles</option>
-            <option value="price_asc">Tri : Prix croissant</option>
-            <option value="price_desc">Tri : Prix décroissant</option>
-            <option value="rating_desc">Tri : Meilleure note</option>
-          </select>
-          <select id="minRatingSelect" aria-label="Note minimale">
-            <option value="0">Toutes notes</option>
-            <option value="8">8+ Très bien</option>
-            <option value="8.5">8.5+ Superbe</option>
-            <option value="9">9+ Exceptionnel</option>
+      <div class="section-block">
+        <div class="section-head">
+          <h2 data-i18n="featured_title">Hôtels phares</h2>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('hotels')" data-i18n="btn_see_all">Voir tous les hôtels</button>
+        </div>
+        <div id="featuredGrid" class="featured-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. HÔTELS (AVEC CARTE INTERACTIVE + SCROLL INFINI 10 PAR 10) -->
+  <section id="tab-hotels" class="tab-panel">
+    <div class="container">
+      <form class="search-bar" onsubmit="submitSearch(event, 'hotels')">
+        <div class="search-field">
+          <label for="hotelsDest" data-i18n="lbl_dest">Destination</label>
+          <input id="hotelsDest" type="text" value="Paris" list="citiesList">
+        </div>
+        <div class="search-field">
+          <label for="hotelsCheckin" data-i18n="lbl_checkin">Arrivée</label>
+          <input id="hotelsCheckin" type="date" value="2027-02-12">
+        </div>
+        <div class="search-field">
+          <label for="hotelsCheckout" data-i18n="lbl_checkout">Départ</label>
+          <input id="hotelsCheckout" type="date" value="2027-02-17">
+        </div>
+        <div class="search-field">
+          <label for="hotelsGuests" data-i18n="lbl_guests">Voyageurs</label>
+          <select id="hotelsGuests">
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
           </select>
         </div>
+        <button type="submit" class="search-submit" data-i18n="btn_search">Rechercher</button>
+      </form>
+
+      <div class="section-head" style="margin-top:18px; margin-bottom:6px;">
+        <h1 id="hotelsHeading" style="font-size:1.35rem; font-weight:800;">Hôtels</h1>
+        <span id="hotelsCount" class="muted num"></span>
       </div>
 
-      <div class="results-grid">
-        <div class="cards" id="hotelsGrid"></div>
+      <div class="sort-bar">
+        <button type="button" class="sort-btn active" data-sort="recommended" onclick="setSort('recommended')" data-i18n="sort_rec">Recommandés</button>
+        <button type="button" class="sort-btn" data-sort="price" onclick="setSort('price')" data-i18n="sort_price">Prix croissant</button>
+        <button type="button" class="sort-btn" data-sort="miles" onclick="setSort('miles')" data-i18n="sort_miles">Plus de miles</button>
+        <button type="button" id="mobileMapToggle" class="map-toggle-btn" onclick="toggleMobileMap()">Carte</button>
+        <span id="sourceBadge" class="live-badge">Mode Démo</span>
+      </div>
+
+      <div id="hotelsLayout" class="hotels-layout">
+        <div class="list-panel">
+          <div id="hotelsList" class="hotel-list"></div>
+          <div id="scrollSentinel" class="scroll-sentinel"></div>
+        </div>
         <aside class="map-panel">
           <div id="hotelsMap"></div>
-          <div class="map-footer">
-            <span id="mapCaption">OpenStreetMap • Repli Esri automatique</span>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn-ghost" id="recenterBtn">Recentrer</button>
-              <button type="button" class="btn-ghost" id="toggleDarkBtn">Mode sombre</button>
-            </div>
-          </div>
         </aside>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- ONGLET ÉCHANGER -->
-    <section id="convertTab" class="tab-panel">
-      <div class="section-card">
-        <h2 style="margin:0 0 6px;">Échanger vos miles Veloza</h2>
-        <p class="card-meta" style="margin:0;">Solde disponible : <strong id="convertBalanceText">12 400</strong> miles Veloza.</p>
-
-        <div class="partners-grid" id="partnersGrid"></div>
-
-        <div class="convert-form">
-          <div class="field" style="padding:0;">
-            <label for="partnerSelect">Programme partenaire</label>
-            <select id="partnerSelect">
-              <option value="Flying Blue" data-ratio="1">Flying Blue (1:1)</option>
-              <option value="British Airways Avios" data-ratio="1">British Airways Avios (1:1)</option>
-              <option value="Iberia Plus" data-ratio="1">Iberia Plus (1:1)</option>
-              <option value="Miles & More" data-ratio="1">Miles & More (1:1)</option>
-              <option value="Etihad Guest" data-ratio="1">Etihad Guest (1:1)</option>
-              <option value="ALL Accor" data-ratio="1.5">ALL Accor (1,5:1)</option>
-            </select>
-          </div>
-          <div class="field" style="padding:0;">
-            <label for="convertAmount">Miles Veloza à convertir</label>
-            <input id="convertAmount" type="number" min="100" step="100" value="2000" />
-          </div>
-          <button type="button" class="btn-accent" id="convertBtn">Convertir maintenant</button>
+  <!-- 3. ÉCHANGER -->
+  <section id="tab-echanger" class="tab-panel">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h1 style="font-size:1.4rem; font-weight:800;" data-i18n="ex_title">Échanger vos points en miles</h1>
+          <p class="muted"><span data-i18n="ex_avail">Solde disponible :</span> <strong id="exAvailableText" class="num">0 pts</strong></p>
         </div>
-        <p id="convertPreview" class="card-meta" style="margin:12px 0 0;"></p>
-        <p id="convertResult" style="margin:8px 0 0;font-weight:800;color:var(--accent);"></p>
       </div>
-    </section>
-
-    <!-- ONGLET RÉSERVATIONS -->
-    <section id="bookingsTab" class="tab-panel">
-      <div class="section-card">
-        <h2 style="margin:0 0 6px;">Mes réservations</h2>
-        <p class="card-meta" style="margin:0 0 16px;">Historique de vos séjours confirmés et miles crédités (stocké localement dans votre navigateur).</p>
-        <div class="bookings-list" id="bookingsList"></div>
+      <div class="exchange-grid">
+        <div><div id="partnersGrid" class="partners-grid"></div></div>
+        <div class="card" style="padding:18px;">
+          <h2 id="exSelectedName" style="font-size:1.08rem; font-weight:800; margin-bottom:4px;">Flying Blue</h2>
+          <p id="exRatioText" class="muted" style="margin-bottom:14px;">Ratio 1:1</p>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="exAmount" data-i18n="ex_amount">Points à transférer</label>
+            <input id="exAmount" type="number" min="1000" step="500" value="5000" oninput="updateExchangePreview()">
+          </div>
+          <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setExchangePct(0.25)">25%</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setExchangePct(0.5)">50%</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="setExchangePct(1)">MAX</button>
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label for="exMemberId" data-i18n="ex_member">Numéro de membre</label>
+            <input id="exMemberId" type="text" value="1048 923 512">
+          </div>
+          <div style="padding:12px; border-radius:10px; background:var(--surface-soft); border:1px solid var(--border-light); margin-bottom:14px;">
+            <div class="muted" data-i18n="ex_receive">Vous recevrez</div>
+            <div id="exReceive" class="num" style="font-size:1.3rem; font-weight:800;">5 000 miles</div>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:100%;" onclick="confirmTransfer()" data-i18n="btn_transfer">Confirmer le transfert</button>
+        </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
-  <!-- MODALE RÉSERVATION -->
-  <div class="modal-backdrop" id="bookingModal">
-    <div class="modal">
-      <img id="modalImg" src="" alt="" />
+  <!-- 4. RÉSERVATIONS -->
+  <section id="tab-reservations" class="tab-panel">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h1 style="font-size:1.4rem; font-weight:800;" data-i18n="bookings_title">Mes réservations</h1>
+          <p class="muted" data-i18n="bookings_sub">Gérez vos séjours à venir, passés et annulés.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('hotels')" data-i18n="btn_new_booking">Nouvelle réservation</button>
+      </div>
+      <div class="subtabs">
+        <button type="button" class="subtab active" data-sub="upcoming" onclick="switchSubtab('upcoming')"><span data-i18n="sub_up">À venir</span> (<span id="cntUp" class="num">0</span>)</button>
+        <button type="button" class="subtab" data-sub="past" onclick="switchSubtab('past')"><span data-i18n="sub_past">Passées</span> (<span id="cntPast" class="num">0</span>)</button>
+        <button type="button" class="subtab" data-sub="cancelled" onclick="switchSubtab('cancelled')"><span data-i18n="sub_cancel">Annulées</span> (<span id="cntCancel" class="num">0</span>)</button>
+      </div>
+      <div id="bookingsContainer"></div>
+    </div>
+  </section>
+
+  <!-- 5. PROFIL -->
+  <section id="tab-profil" class="tab-panel">
+    <div class="container">
+      <div class="section-head">
+        <h1 style="font-size:1.4rem; font-weight:800;" data-i18n="prof_title">Mon profil</h1>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('reservations')" data-i18n="btn_view_bookings">Voir mes réservations</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="card kpi-card"><div class="kpi-label" data-i18n="kpi_avail">Points disponibles</div><div id="kpiAvailable" class="kpi-value num">0 pts</div></div>
+        <div class="card kpi-card"><div class="kpi-label" data-i18n="kpi_pending">Points en attente</div><div id="kpiPending" class="kpi-value num">0 pts</div></div>
+        <div class="card kpi-card"><div class="kpi-label" data-i18n="kpi_transferred">Miles transférés</div><div id="kpiTransferred" class="kpi-value num">0</div></div>
+      </div>
+      <div class="card" style="padding:18px; margin-bottom:20px;">
+        <h2 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-i18n="prof_info">Informations personnelles</h2>
+        <div class="form-grid">
+          <div class="field"><label for="profName" data-i18n="lbl_name">Nom complet</label><input id="profName" type="text" value="Alexandre Martin"></div>
+          <div class="field"><label for="profEmail" data-i18n="lbl_email">E-mail</label><input id="profEmail" type="email" value="alexandre.martin@exemple.fr"></div>
+          <div class="field"><label for="profCity" data-i18n="lbl_city">Ville de départ</label><input id="profCity" type="text" value="Nice"></div>
+        </div>
+        <div style="margin-top:12px; text-align:right;"><button type="button" class="btn btn-primary btn-sm" onclick="saveProfile()" data-i18n="btn_save">Enregistrer</button></div>
+      </div>
+      <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:10px;" data-i18n="ledger_title">Historique des points</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th data-i18n="th_date">Date</th><th data-i18n="th_op">Opération</th><th data-i18n="th_status">Statut</th><th style="text-align:right;" data-i18n="th_pts">Points</th></tr></thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="bottom-nav" aria-label="Navigation mobile">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" type="button" data-tab="accueil" onclick="switchTab('accueil')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span data-i18n="nav_home">Accueil</span></button>
+      <button class="nav-btn" type="button" data-tab="hotels" onclick="switchTab('hotels')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8"/><path d="M5 10V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M3 16h18"/></svg><span data-i18n="nav_hotels">Hôtels</span></button>
+      <button class="nav-btn" type="button" data-tab="echanger" onclick="switchTab('echanger')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg><span data-i18n="nav_exchange">Échanger</span></button>
+      <button class="nav-btn" type="button" data-tab="reservations" onclick="switchTab('reservations')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-i18n="nav_bookings">Réservations</span></button>
+      <button class="nav-btn" type="button" data-tab="profil" onclick="switchTab('profil')"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg><span data-i18n="nav_profile">Profil</span></button>
+    </div>
+  </nav>
+
+  <!-- HOTEL DETAILS & BOOKING MODAL -->
+  <div id="bookingModal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="modalTitle">Détails de l'hôtel</strong>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">✕</button>
+      </div>
+      <img id="modalPhoto" class="modal-photo" alt="Aperçu de l'hôtel">
       <div class="modal-body">
-        <div class="miles-pill" id="modalMiles"></div>
-        <h3 id="modalTitle" style="margin:10px 0 4px;"></h3>
-        <div id="modalMeta" class="card-meta"></div>
-        <p id="modalPrice" style="font-size:1.18rem;font-weight:900;margin:12px 0 0;"></p>
-        <div class="modal-actions">
-          <button type="button" class="btn-ghost" id="closeModalBtn">Fermer</button>
-          <button type="button" class="btn-primary" id="confirmBookingBtn">Confirmer & créditer les miles</button>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+          <div>
+            <div id="modalHotelName" style="font-weight:800; font-size:1.15rem;"></div>
+            <div id="modalAddress" class="muted" style="margin-top:2px;"></div>
+          </div>
+          <span id="modalRating" class="badge badge-valid num"></span>
         </div>
+
+        <p id="modalDesc" class="muted" style="font-size:0.86rem; line-height:1.5;"></p>
+
+        <div class="detail-meta-grid">
+          <div class="detail-box">
+            <div class="detail-box-label">Chambre</div>
+            <div id="modalRoom" class="detail-box-val" style="font-size:0.86rem;"></div>
+          </div>
+          <div class="detail-box">
+            <div class="detail-box-label">Coordonnées</div>
+            <div id="modalGps" class="detail-box-val num" style="font-size:0.82rem;"></div>
+          </div>
+        </div>
+
+        <div style="padding:12px; border-radius:10px; background:var(--surface-soft); border:1px solid var(--border-light); display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div class="muted" data-i18n="modal_total">Total séjour</div>
+            <div id="modalDetails" class="muted" style="font-size:0.78rem;"></div>
+          </div>
+          <strong id="modalTotal" class="num" style="font-size:1.2rem;">0 €</strong>
+        </div>
+
+        <div style="padding:12px; border-radius:10px; background:var(--accent-soft); color:var(--accent); display:flex; justify-content:space-between; align-items:center; font-weight:700;">
+          <span data-i18n="modal_pts">Miles estimés</span>
+          <span id="modalPts" class="num">+0 miles</span>
+        </div>
+
+        <button type="button" class="btn btn-primary" style="width:100%;" onclick="confirmBooking()" data-i18n="btn_confirm_booking">Confirmer la réservation</button>
       </div>
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script>
-    (function () {
-      var PARTNERS = [
-        { name: "Flying Blue", ratio: 1, label: "1:1" },
-        { name: "British Airways Avios", ratio: 1, label: "1:1" },
-        { name: "Iberia Plus", ratio: 1, label: "1:1" },
-        { name: "Miles & More", ratio: 1, label: "1:1" },
-        { name: "Etihad Guest", ratio: 1, label: "1:1" },
-        { name: "ALL Accor", ratio: 1.5, label: "1,5:1" }
-      ];
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      var FALLBACK_POOL = [
-        { id: "par-1", name: "Hôtel Saint-Honoré Opéra", city: "Paris", price: 210, rating: 9.1, mult: 18, latitude: 48.8698, longitude: 2.3315, photo: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=900&q=70" },
-        { id: "par-2", name: "Maison Marais République", city: "Paris", price: 175, rating: 8.8, mult: 16, latitude: 48.8635, longitude: 2.3612, photo: "https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=900&q=70" },
-        { id: "par-3", name: "Le Pavillon Saint-Germain", city: "Paris", price: 245, rating: 9.3, mult: 20, latitude: 48.8542, longitude: 2.3338, photo: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=70" },
-        { id: "nce-1", name: "Promenade Masséna Suites", city: "Nice", price: 195, rating: 8.9, mult: 17, latitude: 43.6961, longitude: 7.2696, photo: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=900&q=70" },
-        { id: "nce-2", name: "Hôtel Negresco Bay View", city: "Nice", price: 260, rating: 9.4, mult: 19, latitude: 43.6946, longitude: 7.2584, photo: "https://images.unsplash.com/photo-1564501049412-61c2a3083791?auto=format&fit=crop&w=900&q=70" },
-        { id: "rom-1", name: "Palazzo Barberini Boutique", city: "Rome", price: 230, rating: 9.0, mult: 19, latitude: 41.9037, longitude: 12.4889, photo: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=70" },
-        { id: "mad-1", name: "Gran Vía Sol Hotel", city: "Madrid", price: 160, rating: 8.7, mult: 15, latitude: 40.4203, longitude: -3.7058, photo: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=900&q=70" },
-        { id: "lis-1", name: "Baixa Chiado Terrace", city: "Lisbonne", price: 155, rating: 9.1, mult: 17, latitude: 38.7107, longitude: -9.1394, photo: "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=70" },
-        { id: "bcn-1", name: "Eixample Diagonal Suites", city: "Barcelone", price: 185, rating: 8.6, mult: 16, latitude: 41.3948, longitude: 2.1619, photo: "https://images.unsplash.com/photo-1549294413-26f195200c16?auto=format&fit=crop&w=900&q=70" }
-      ];
+  <datalist id="citiesList">
+    <option value="Paris"><option value="Nice"><option value="Rome"><option value="Dubaï"><option value="Tokyo"><option value="Londres">
+  </datalist>
 
-      var state = {
-        searchCity: "Paris",
-        nights: 2,
-        guests: 2,
-        program: "Flying Blue",
-        balance: Number(localStorage.getItem("vz_balance") || 12400),
-        bookings: JSON.parse(localStorage.getItem("vz_bookings") || "[]"),
-        rawHotels: [],
-        displayedHotels: [],
-        selectedHotel: null
-      };
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+(function () {
+  "use strict";
 
-      var mapInstance = null;
-      var markersLayer = null;
+  var PAGE_SIZE = 10;
 
-      function fmt(n) {
-        return Math.round(Number(n || 0)).toLocaleString("fr-FR");
+  function renderHotelScene(sceneKey, title, subtitle) {
+    try {
+      var canvas = document.createElement("canvas");
+      canvas.width = 1200; canvas.height = 675;
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return "";
+      var w = canvas.width, h = canvas.height;
+      var sky = ctx.createLinearGradient(0, 0, 0, h * 0.62);
+      if (sceneKey === "hero" || sceneKey === "nice") {
+        sky.addColorStop(0, "#1C1F24"); sky.addColorStop(0.45, "#5A5F66"); sky.addColorStop(1, "#D6A85C");
+      } else {
+        sky.addColorStop(0, "#181B20"); sky.addColorStop(0.55, "#4E545C"); sky.addColorStop(1, "#B8B2A6");
       }
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.64);
+      var poolGrad = ctx.createLinearGradient(0, h * 0.60, 0, h);
+      poolGrad.addColorStop(0, "#2E3A40"); poolGrad.addColorStop(1, "#111315");
+      ctx.fillStyle = poolGrad; ctx.fillRect(0, h * 0.60, w, h * 0.40);
+      ctx.fillStyle = "rgba(17,19,21,0.68)"; ctx.fillRect(36, 32, 240, 34);
+      ctx.strokeStyle = "rgba(214,168,92,0.65)"; ctx.strokeRect(36, 32, 240, 34);
+      ctx.fillStyle = "#D6A85C"; ctx.font = "700 13px -apple-system, sans-serif";
+      ctx.fillText("VELOZA • " + (subtitle || "COLLECTION").toUpperCase(), 50, 54);
+      return canvas.toDataURL("image/png");
+    } catch (e) { return ""; }
+  }
 
-      function saveState() {
-        localStorage.setItem("vz_balance", String(state.balance));
-        localStorage.setItem("vz_bookings", JSON.stringify(state.bookings));
-      }
+  var SCENES = {
+    hero: renderHotelScene("hero", "Méditerranée", "Riviera Infinity"),
+    paris: renderHotelScene("paris", "Paris", "Suite Haussmann"),
+    nice: renderHotelScene("nice", "Nice", "Promenade"),
+    rome: renderHotelScene("rome", "Rome", "Palazzo Spa"),
+    dubai: renderHotelScene("dubai", "Dubaï", "Skyview"),
+    tokyo: renderHotelScene("tokyo", "Tokyo", "Ginza Edition"),
+    london: renderHotelScene("london", "Londres", "Mayfair")
+  };
 
-      function getFallbackPhoto(city) {
-        var c = (city || "").toLowerCase();
-        var found = FALLBACK_POOL.find(function (h) { return h.city.toLowerCase() === c; });
-        return found ? found.photo : FALLBACK_POOL[0].photo;
-      }
+  var CITY_COUNTRY = {
+    paris: "FR", nice: "FR", lyon: "FR", marseille: "FR", cannes: "FR",
+    rome: "IT", roma: "IT", milan: "IT", venise: "IT", florence: "IT",
+    londres: "GB", london: "GB", madrid: "ES", barcelone: "ES", barcelona: "ES",
+    berlin: "DE", munich: "DE", dubai: "AE", "dubaï": "AE", tokyo: "JP"
+  };
 
-      function getHotelMetrics(h) {
-        var total = h.isLive && h.totalPrice ? Number(h.totalPrice) : Number(h.price || 150) * state.nights;
-        var miles = h.isLive && typeof h.potentialMiles === "number"
-          ? h.potentialMiles
-          : Math.floor((total * (h.mult || 16)) / 10) * 10;
-        return { total: total, perNight: total / Math.max(1, state.nights), miles: miles };
-      }
+  var I18N = {
+    fr: {
+      nav_home: "Accueil", nav_hotels: "Hôtels", nav_bookings: "Réservations", nav_exchange: "Échanger", nav_profile: "Profil",
+      hero_badge: "5 nuits réservées dans cet hôtel et vous avez un billet en Business Class",
+      hero_title: "5 nuits réservées dans cet hôtel et vous avez un billet en Business Class.",
+      hero_sub: "Tarifs publics alignés sur les grandes plateformes, cumulez des miles aériens sans carte bancaire imposée.",
+      lbl_dest: "Destination", lbl_checkin: "Arrivée", lbl_checkout: "Départ", lbl_guests: "Voyageurs",
+      btn_search: "Rechercher", btn_see_all: "Voir tous les hôtels", btn_book: "Réserver",
+      how_title: "Comment ça marche",
+      step1_t: "Réservez au tarif public", step1_d: "Choisissez parmi nos hôtels partenaires au même prix que sur les sites classiques.",
+      step2_t: "Cumulez des points VELOZA", step2_d: "Vos points sont affichés dès la réservation et validés après le départ.",
+      step3_t: "Transférez en miles", step3_d: "Convertissez vers Flying Blue, Avios, Miles & More ou ALL Accor.",
+      featured_title: "Hôtels phares", sort_rec: "Recommandés", sort_price: "Prix croissant", sort_miles: "Plus de miles",
+      bookings_title: "Mes réservations", bookings_sub: "Gérez vos séjours à venir, passés et annulés.", btn_new_booking: "Nouvelle réservation",
+      sub_up: "À venir", sub_past: "Passées", sub_cancel: "Annulées",
+      btn_cancel: "Annuler", status_pending: "En attente", status_valid: "Validée", status_cancel: "Annulée",
+      ex_title: "Échanger vos points en miles", ex_avail: "Solde disponible :", ex_amount: "Points à transférer",
+      ex_member: "Numéro de membre", ex_receive: "Vous recevrez", btn_transfer: "Confirmer le transfert",
+      prof_title: "Mon profil", btn_view_bookings: "Voir mes réservations",
+      kpi_avail: "Points disponibles", kpi_pending: "Points en attente", kpi_transferred: "Miles transférés",
+      prof_info: "Informations personnelles", lbl_name: "Nom complet", lbl_email: "E-mail", lbl_city: "Ville de départ",
+      btn_save: "Enregistrer", ledger_title: "Historique des points",
+      th_date: "Date", th_op: "Opération", th_status: "Statut", th_pts: "Points",
+      modal_total: "Total séjour", modal_pts: "Miles estimés", btn_confirm_booking: "Confirmer la réservation",
+      toast_booked: "Réservation confirmée", toast_cancelled: "Réservation annulée", toast_transfer: "Transfert exécuté",
+      toast_saved: "Profil enregistré", toast_err_pts: "Solde insuffisant (min. 1 000 pts)",
+      per_night: "/ nuit", miles_unit: "miles", pts_unit: "pts",
+      count_fmt: "{n} hôtel(s)", empty_bookings: "Aucune réservation dans cette catégorie.",
+      loading_hotels: "Recherche des tarifs et miles en temps réel..."
+    }
+  };
 
-      function syncBalances() {
-        document.getElementById("headerBalance").textContent = fmt(state.balance);
-        document.getElementById("convertBalanceText").textContent = fmt(state.balance);
-        document.getElementById("bookingsCount").textContent = String(state.bookings.length);
-      }
+  var HOTELS = [
+    { id: "demo-1", city: "Paris", address: "14 Rue des Francs-Bourgeois, Paris", stars: 5, latitude: 48.8566, longitude: 2.3522, name: "Suite Haussmannienne Le Marais", price: 360, mult: 15, rating: 9.4, roomName: "Suite Prestige", description: "Établissement de charme au cœur du Marais avec vue sur les toits de Paris, spa privé et petit-déjeuner gourmand.", photo: SCENES.paris, isLive: false },
+    { id: "demo-2", city: "Nice", address: "28 Promenade des Anglais, Nice", stars: 5, latitude: 43.6952, longitude: 7.2588, name: "Terrasse Méditerranée Promenade", price: 310, mult: 14, rating: 9.3, roomName: "Chambre Deluxe Vue Mer", description: "Face à la baie des Anges, piscine à débordement chauffée et accès plage privé.", photo: SCENES.nice, isLive: false },
+    { id: "demo-3", city: "Rome", address: "Via Nazionale 12, Rome", stars: 5, latitude: 41.9028, longitude: 12.4964, name: "Palazzo Montemartini Spa", price: 290, mult: 15, rating: 9.2, roomName: "Chambre Supérieure", description: "Palais historique alliant architecture romaine et spa contemporain à quelques minutes du Colisée.", photo: SCENES.rome, isLive: false },
+    { id: "demo-4", city: "Dubaï", address: "Downtown Boulevard, Dubaï", stars: 5, latitude: 25.2048, longitude: 55.2708, name: "Address Downtown Skyview", price: 540, mult: 20, rating: 9.6, roomName: "Club Room Skyview", description: "Vue panoramique sur la skyline de Downtown et piscine en rooftop.", photo: SCENES.dubai, isLive: false },
+    { id: "demo-5", city: "Tokyo", address: "Ginza 6-chome, Tokyo", stars: 5, latitude: 35.6762, longitude: 139.7653, name: "The Ginza Edition Sky", price: 470, mult: 18, rating: 9.7, roomName: "Premier King Room", description: "Design minimaliste japonais au sommet de Ginza, restaurant étoilé et bar panoramique.", photo: SCENES.tokyo, isLive: false },
+    { id: "demo-6", city: "Londres", address: "35 Half Moon St, Mayfair, Londres", stars: 5, latitude: 51.5074, longitude: -0.1419, name: "The Mayfair Townhouse", price: 410, mult: 16, rating: 9.5, roomName: "Cabin Suite", description: "Adresse élégante à Mayfair à deux pas de Green Park et de Piccadilly.", photo: SCENES.london, isLive: false }
+  ];
 
-      function ensureMap() {
-        if (typeof window.L === "undefined") return null;
-        if (!mapInstance) {
-          mapInstance = L.map("hotelsMap", { scrollWheelZoom: true }).setView([48.8566, 2.3522], 12);
-          var osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-            attribution: "&copy; OpenStreetMap contributors",
-            maxZoom: 19
-          });
-          var fallbackLayer = L.tileLayer(
-            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-            { attribution: "&copy; Esri", maxZoom: 19 }
-          );
-          var switched = false;
-          osmLayer.on("tileerror", function () {
-            if (switched) return;
-            switched = true;
-            mapInstance.removeLayer(osmLayer);
-            fallbackLayer.addTo(mapInstance);
-            document.getElementById("mapCaption").textContent = "Carte Esri World Street Map (repli actif)";
-          });
-          osmLayer.addTo(mapInstance);
-          markersLayer = L.layerGroup().addTo(mapInstance);
+  var PARTNERS = [
+    { id: "fb", name: "Flying Blue", ratio: 1, label: "1:1" },
+    { id: "ba", name: "British Airways Avios", ratio: 1, label: "1:1" },
+    { id: "ib", name: "Iberia Plus", ratio: 1, label: "1:1" },
+    { id: "lh", name: "Miles & More", ratio: 1, label: "1:1" },
+    { id: "ey", name: "Etihad Guest", ratio: 1, label: "1:1" },
+    { id: "all", name: "ALL Accor", ratio: 1 / 1.5, label: "1.5:1" }
+  ];
+
+  var state = {
+    lang: "fr",
+    tab: "accueil",
+    sort: "recommended",
+    searchCity: "Paris",
+    nights: 5,
+    liveHotels: null,
+    isLoadingLive: false,
+    visibleCount: PAGE_SIZE,
+    mobileMapOpen: false,
+    availablePts: 18500,
+    pendingPts: 14400,
+    transferredMiles: 32000,
+    partnerId: "fb",
+    bookingSub: "upcoming",
+    pendingHotel: null,
+    bookings: [
+      { id: "VZ-8841", hotel: "Terrasse Méditerranée Promenade", city: "Nice", dates: "2027-01-12 → 2027-01-16", total: 1240, pts: 14400, status: "upcoming" }
+    ],
+    ledger: [
+      { date: "2026-12-27", op: "Terrasse Méditerranée Promenade (VZ-8841)", status: "pending", pts: "+14 400" }
+    ]
+  };
+
+  var mapInstance = null;
+  var markersLayer = null;
+  var scrollObserver = null;
+
+  function tr(key) {
+    var dict = I18N[state.lang] || I18N.fr;
+    return dict[key] || I18N.fr[key] || key;
+  }
+  function fmt(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function calcNights(ci, co) {
+    var a = Date.parse(ci), b = Date.parse(co);
+    return (!isNaN(a) && !isNaN(b) && b > a) ? Math.max(1, Math.round((b - a) / 86400000)) : 5;
+  }
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () { el.classList.remove("show"); }, 2800);
+  }
+  function getCountryCode(city) { return CITY_COUNTRY[(city || "").trim().toLowerCase()] || "FR"; }
+  function getFallbackPhoto(city) {
+    var k = (city || "").trim().toLowerCase();
+    if (k.indexOf("nice") !== -1) return SCENES.nice;
+    if (k.indexOf("rom") !== -1) return SCENES.rome;
+    if (k.indexOf("duba") !== -1) return SCENES.dubai;
+    if (k.indexOf("tokyo") !== -1) return SCENES.tokyo;
+    if (k.indexOf("lond") !== -1) return SCENES.london;
+    return SCENES.paris;
+  }
+  function getActiveHotels() {
+    return (state.liveHotels && state.liveHotels.length) ? state.liveHotels : HOTELS;
+  }
+  function getSortedHotels() {
+    var isLive = Boolean(state.liveHotels && state.liveHotels.length);
+    var filtered;
+    if (isLive) {
+      filtered = state.liveHotels.slice();
+    } else {
+      var q = (state.searchCity || "").toLowerCase();
+      filtered = HOTELS.filter(function (h) {
+        return !q || h.city.toLowerCase().indexOf(q) !== -1 || h.name.toLowerCase().indexOf(q) !== -1;
+      });
+      if (!filtered.length) filtered = HOTELS.slice();
+    }
+    filtered.sort(function (a, b) {
+      var totalA = a.isLive ? a.totalPrice : a.price * state.nights;
+      var totalB = b.isLive ? b.totalPrice : b.price * state.nights;
+      var ptsA = a.isLive ? a.potentialMiles : totalA * a.mult;
+      var ptsB = b.isLive ? b.potentialMiles : totalB * b.mult;
+      if (state.sort === "price") return totalA - totalB;
+      if (state.sort === "miles") return ptsB - ptsA;
+      return (b.rating || 0) - (a.rating || 0);
+    });
+    return filtered;
+  }
+
+  /* ==========================================================================
+     INTERACTIVE MAP (Leaflet + dark graphite Carto tiles)
+     ========================================================================== */
+  function ensureMap() {
+    if (typeof window.L === "undefined") return null;
+    if (!mapInstance) {
+      mapInstance = L.map("hotelsMap", { scrollWheelZoom: true }).setView([48.8566, 2.3522], 12);
+      var osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+      });
+      var fallbackLayer = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        { attribution: "&copy; Esri", maxZoom: 19 }
+      );
+      var switched = false;
+      osmLayer.on("tileerror", function () {
+        if (switched) return;
+        switched = true;
+        mapInstance.removeLayer(osmLayer);
+        fallbackLayer.addTo(mapInstance);
+      });
+      osmLayer.addTo(mapInstance);
+      markersLayer = L.layerGroup().addTo(mapInstance);
+    }
+    return mapInstance;
+  }
+
+  function centerMapOnCity(city) {
+    var map = ensureMap();
+    if (!map || !city) return;
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(city))
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        if (rows && rows[0]) {
+          map.setView([parseFloat(rows[0].lat), parseFloat(rows[0].lon)], 12);
         }
-        return mapInstance;
-      }
+      })
+      .catch(function () {});
+  }
 
-      function centerMapOnCity(city) {
-        var map = ensureMap();
-        if (!map || !city) return;
-        fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encodeURIComponent(city))
-          .then(function (r) { return r.json(); })
-          .then(function (rows) {
-            if (rows && rows[0]) {
-              map.setView([parseFloat(rows[0].lat), parseFloat(rows[0].lon)], 12);
-            }
-          })
-          .catch(function () {});
-      }
+  function updateMapMarkers(hotels) {
+    var map = ensureMap();
+    if (!map || !markersLayer) return;
+    markersLayer.clearLayers();
+    var bounds = [];
 
-      function updateMapMarkers(hotels) {
-        var map = ensureMap();
-        if (!map || !markersLayer) return;
-        markersLayer.clearLayers();
-        var bounds = [];
+    for (var i = 0; i < hotels.length; i++) {
+      var h = hotels[i];
+      if (!h.latitude || !h.longitude) continue;
+      var total = h.isLive ? h.totalPrice : h.price * state.nights;
+      var pts = h.isLive ? h.potentialMiles : total * h.mult;
+      var icon = L.divIcon({
+        className: "",
+        html: '<div class="vz-pin">' + fmt(total) + ' €</div>',
+        iconSize: [null, null]
+      });
 
-        for (var i = 0; i < hotels.length; i++) {
-          var h = hotels[i];
-          var lat = Number(h.latitude || h.lat);
-          var lng = Number(h.longitude || h.lng || h.lon);
-          if (!lat || !lng) continue;
-          var m = getHotelMetrics(h);
-          var icon = L.divIcon({
-            className: "",
-            html: '<div class="vz-pin">' + fmt(m.total) + " €</div>",
-            iconSize: [null, null]
-          });
-          var popupHtml =
-            '<div style="width:205px;font-family:-apple-system,sans-serif;">' +
-            '<img src="' + (h.photo || getFallbackPhoto(h.city)) + '" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:6px;cursor:pointer;" onclick="window.__openBooking(\'' + h.id + "')\">" +
-            '<div style="font-weight:800;font-size:0.86rem;margin-bottom:2px;">' + h.name + "</div>" +
-            '<div style="font-size:0.78rem;color:#525860;margin-bottom:6px;">' + fmt(m.total) + " € • +" + fmt(m.miles) + " miles</div>" +
-            '<button type="button" onclick="window.__openBooking(\'' + h.id + '\')" style="width:100%;background:#111315;color:#fff;border:none;border-radius:6px;padding:7px;font-weight:700;cursor:pointer;">Voir les détails</button>' +
-            "</div>";
+      var popupHtml =
+        '<div style="width:200px;font-family:-apple-system,sans-serif;">' +
+        '<img src="' + (h.photo || getFallbackPhoto(h.city)) + '" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:6px;cursor:pointer;" onclick="openBookingModal(\'' + h.id + '\')">' +
+        '<div style="font-weight:800;font-size:0.86rem;margin-bottom:2px;">' + h.name + '</div>' +
+        '<div style="font-size:0.78rem;color:#525860;margin-bottom:6px;">' + fmt(total) + ' € • ' + (pts > 0 ? '+' + fmt(pts) + ' miles' : '0 mile') + '</div>' +
+        '<button type="button" onclick="openBookingModal(\'' + h.id + '\')" style="width:100%;background:#111315;color:#fff;border:none;border-radius:6px;padding:6px;font-weight:700;cursor:pointer;">Voir les détails</button>' +
+        '</div>';
 
-          L.marker([lat, lng], { icon: icon }).bindPopup(popupHtml).addTo(markersLayer);
-          bounds.push([lat, lng]);
+      L.marker([h.latitude, h.longitude], { icon: icon }).bindPopup(popupHtml).addTo(markersLayer);
+      bounds.push([h.latitude, h.longitude]);
+    }
+
+    if (bounds.length) {
+      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+    } else {
+      centerMapOnCity(state.searchCity);
+    }
+    setTimeout(function () { map.invalidateSize(); }, 150);
+  }
+
+  window.toggleMobileMap = function () {
+    state.mobileMapOpen = !state.mobileMapOpen;
+    var layout = document.getElementById("hotelsLayout");
+    var btn = document.getElementById("mobileMapToggle");
+    if (layout) layout.classList.toggle("mobile-map-open", state.mobileMapOpen);
+    if (btn) btn.textContent = state.mobileMapOpen ? "Liste" : "Carte";
+    if (state.mobileMapOpen && mapInstance) {
+      setTimeout(function () { mapInstance.invalidateSize(); }, 150);
+    }
+  };
+
+  /* ==========================================================================
+     INFINITE SCROLL (10 hotels at a time)
+     ========================================================================== */
+  function setupInfiniteScroll() {
+    var sentinel = document.getElementById("scrollSentinel");
+    if (!sentinel || typeof IntersectionObserver === "undefined") return;
+    if (scrollObserver) scrollObserver.disconnect();
+    scrollObserver = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) {
+        var all = getSortedHotels();
+        if (state.visibleCount < all.length) {
+          state.visibleCount += PAGE_SIZE;
+          renderHotels(false);
         }
-
-        if (bounds.length) {
-          map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
-        } else {
-          centerMapOnCity(state.searchCity);
-        }
-        setTimeout(function () { map.invalidateSize(); }, 160);
       }
+    }, { rootMargin: "200px" });
+    scrollObserver.observe(sentinel);
+  }
 
-      function applyFiltersAndRender() {
-        var sort = document.getElementById("sortSelect").value;
-        var minRating = parseFloat(document.getElementById("minRatingSelect").value) || 0;
-
-        var list = state.rawHotels.filter(function (h) {
-          return (Number(h.rating) || 8.5) >= minRating;
-        });
-
-        list.sort(function (a, b) {
-          var ma = getHotelMetrics(a);
-          var mb = getHotelMetrics(b);
-          if (sort === "price_asc") return ma.total - mb.total;
-          if (sort === "price_desc") return mb.total - ma.total;
-          if (sort === "rating_desc") return (Number(b.rating) || 0) - (Number(a.rating) || 0);
-          return mb.miles - ma.miles;
-        });
-
-        state.displayedHotels = list;
-        var grid = document.getElementById("hotelsGrid");
-        grid.innerHTML = "";
-
-        if (!list.length) {
-          grid.innerHTML = '<div class="section-card" style="grid-column:1/-1;">Aucun hôtel ne correspond à ce filtre. Essayez de baisser la note minimale.</div>';
-          updateMapMarkers([]);
-          return;
-        }
-
-        list.forEach(function (h) {
-          var m = getHotelMetrics(h);
-          var rating = h.rating ? Number(h.rating).toFixed(1) : "8.6";
-          var card = document.createElement("article");
-          card.className = "card";
-          card.innerHTML =
-            '<div class="card-img-wrap">' +
-            '<img src="' + (h.photo || getFallbackPhoto(h.city)) + '" alt="' + h.name + '" />' +
-            (h.isLive ? '<span class="live-badge">Tarif Live</span>' : "") +
-            '<span class="rating-badge">' + rating + " / 10</span>" +
-            "</div>" +
-            '<div class="card-body">' +
-            '<div class="miles-pill">+' + fmt(m.miles) + " miles</div>" +
-            '<h3 class="card-title">' + h.name + "</h3>" +
-            '<div class="card-meta">' + (h.city || state.searchCity) + " • " + state.nights + " nuit(s) • " + state.guests + " adulte(s)</div>" +
-            '<div class="card-footer">' +
-            '<div class="price-block">' +
-            '<div class="total">' + fmt(m.total) + " €</div>" +
-            '<div class="per-night">' + fmt(m.perNight) + " € / nuit</div>" +
-            "</div>" +
-            '<button type="button" class="btn-primary" style="padding:8px 12px;font-size:0.84rem;" onclick="window.__openBooking(\'' + h.id + "')\">Réserver</button>" +
-            "</div></div>";
-          grid.appendChild(card);
-        });
-
-        updateMapMarkers(list);
-      }
-
-      function normalizeApiHotels(data, city) {
-        var arr = (data && (data.hotels || data.results || data.data)) || [];
-        if (!Array.isArray(arr)) return [];
-        return arr.map(function (h, idx) {
+  async function fetchLiveHotelsFromApi(city, checkin, checkout, adults) {
+    state.isLoadingLive = true;
+    state.visibleCount = PAGE_SIZE;
+    renderHotels(true);
+    try {
+      var params = new URLSearchParams({
+        city: city || "Paris",
+        country: getCountryCode(city),
+        checkin: checkin || "2027-02-12",
+        checkout: checkout || "2027-02-17",
+        adults: String(adults || 2),
+        limit: "50"
+      });
+      var res = await fetch("/api/search?" + params.toString());
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var data = await res.json();
+      var list = (data && data.hotels) ? data.hotels : [];
+      if (!list.length) {
+        state.liveHotels = null;
+      } else {
+        var nights = Math.max(1, state.nights || 1);
+        state.liveHotels = list.map(function (h) {
           return {
-            id: String(h.id || h.hotelId || ("live-" + idx)),
-            name: h.name || h.hotelName || "Hôtel " + city,
+            id: String(h.id),
             city: h.city || city,
-            price: Number(h.price || h.pricePerNight || 0),
-            totalPrice: Number(h.totalPrice || h.total || 0),
-            potentialMiles: typeof h.potentialMiles === "number" ? h.potentialMiles : undefined,
-            rating: Number(h.rating || h.score || 8.6),
-            latitude: Number(h.latitude || h.lat || 0),
-            longitude: Number(h.longitude || h.lng || h.lon || 0),
-            photo: h.photo || h.image || getFallbackPhoto(h.city || city),
+            name: h.name,
+            address: h.address || "",
+            stars: h.stars || 4,
+            rating: h.rating || 8.8,
+            description: h.description || "",
+            roomName: h.roomName || "Chambre Standard",
+            price: Number((h.publicPrice / nights).toFixed(2)),
+            totalPrice: Number(h.publicPrice),
+            potentialMiles: Number(h.potentialMiles || 0),
+            marginPct: Number(h.marginPct || 0),
+            latitude: h.latitude || null,
+            longitude: h.longitude || null,
+            photo: h.photo || getFallbackPhoto(h.city || city),
             isLive: true
           };
         });
       }
+    } catch (e) {
+      state.liveHotels = null;
+      showToast("API indisponible : mode démo actif");
+    } finally {
+      state.isLoadingLive = false;
+      renderHotels(true);
+    }
+  }
 
-      function loadHotels(city) {
-        state.searchCity = city || "Paris";
-        var status = document.getElementById("statusText");
-        status.textContent = "Recherche des hôtels à " + state.searchCity + "…";
+  window.switchTab = function (tabName) {
+    state.tab = tabName;
+    document.querySelectorAll(".tab-panel").forEach(function (p) {
+      p.classList.toggle("active", p.id === "tab-" + tabName);
+    });
+    document.querySelectorAll(".top-nav-btn, .nav-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === tabName);
+    });
+    if (tabName === "hotels") {
+      setTimeout(function () {
+        if (mapInstance) mapInstance.invalidateSize();
+        else updateMapMarkers(getSortedHotels());
+      }, 120);
+    }
+    window.scrollTo(0, 0);
+  };
 
-        var url = "/api/featured?city=" + encodeURIComponent(state.searchCity) +
-                  "&nights=" + encodeURIComponent(state.nights) +
-                  "&guests=" + encodeURIComponent(state.guests);
+  window.setLanguage = function (lang) {
+    state.lang = I18N[lang] ? lang : "fr";
+    document.documentElement.lang = state.lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (n) {
+      n.textContent = tr(n.getAttribute("data-i18n"));
+    });
+    updateKPIs(); renderFeatured(); renderHotels(false); renderBookings(); renderPartners(); updateExchangePreview(); renderLedger();
+  };
 
-        fetch(url)
-          .then(function (r) {
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            return r.json();
-          })
-          .then(function (data) {
-            var list = normalizeApiHotels(data, state.searchCity);
-            if (!list.length) throw new Error("No live hotels");
-            state.rawHotels = list;
-            status.textContent = list.length + " établissement(s) live à " + state.searchCity;
-            applyFiltersAndRender();
-          })
-          .catch(function () {
-            var lower = state.searchCity.toLowerCase();
-            var filtered = FALLBACK_POOL.filter(function (h) {
-              return h.city.toLowerCase().indexOf(lower) !== -1;
-            });
-            state.rawHotels = filtered.length ? filtered : FALLBACK_POOL;
-            status.textContent = "Mode aperçu (" + state.searchCity + ") — " + state.rawHotels.length + " établissement(s) affichés";
-            applyFiltersAndRender();
-          });
-      }
+  window.submitSearch = function (ev, source) {
+    ev.preventDefault();
+    var isHome = source === "home";
+    var dest = document.getElementById(isHome ? "homeDest" : "hotelsDest").value.trim() || "Paris";
+    var ci = document.getElementById(isHome ? "homeCheckin" : "hotelsCheckin").value;
+    var co = document.getElementById(isHome ? "homeCheckout" : "hotelsCheckout").value;
+    var guests = document.getElementById(isHome ? "homeGuests" : "hotelsGuests").value;
+    state.searchCity = dest;
+    state.nights = calcNights(ci, co);
+    ["homeDest", "hotelsDest"].forEach(function (id) { document.getElementById(id).value = dest; });
+    ["homeCheckin", "hotelsCheckin"].forEach(function (id) { document.getElementById(id).value = ci; });
+    ["homeCheckout", "hotelsCheckout"].forEach(function (id) { document.getElementById(id).value = co; });
+    ["homeGuests", "hotelsGuests"].forEach(function (id) { document.getElementById(id).value = guests; });
+    switchTab("hotels");
+    fetchLiveHotelsFromApi(dest, ci, co, guests);
+  };
 
-      function renderPartners() {
-        var grid = document.getElementById("partnersGrid");
-        grid.innerHTML = "";
-        PARTNERS.forEach(function (p) {
-          var div = document.createElement("div");
-          div.className = "partner-card";
-          div.innerHTML =
-            "<strong>" + p.name + "</strong>" +
-            '<span class="ratio">Taux ' + p.label + "</span>" +
-            '<span class="card-meta">Transfert sous 24–48h</span>';
-          grid.appendChild(div);
-        });
-      }
+  window.setSort = function (sortKey) {
+    state.sort = sortKey;
+    state.visibleCount = PAGE_SIZE;
+    document.querySelectorAll(".sort-btn").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-sort") === sortKey);
+    });
+    renderHotels(true);
+  };
 
-      function renderBookings() {
-        var list = document.getElementById("bookingsList");
-        list.innerHTML = "";
-        if (!state.bookings.length) {
-          list.innerHTML = '<div class="card-meta">Aucune réservation pour le moment.</div>';
-          return;
+  function renderFeatured() {
+    var grid = document.getElementById("featuredGrid");
+    if (!grid) return;
+    var html = "";
+    for (var i = 0; i < 3; i++) {
+      var h = HOTELS[i];
+      var pts = h.price * 5 * h.mult;
+      html += '<div class="card featured-card">' +
+        '<img class="featured-thumb" src="' + h.photo + '" alt="' + h.name + '" onclick="openBookingModal(\'' + h.id + '\')">' +
+        '<div class="featured-body">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+        '<strong style="font-size:0.98rem;">' + h.name + '</strong>' +
+        '<span class="badge badge-valid num">' + h.rating + '/10</span></div>' +
+        '<div class="muted">' + h.city + ' • ' + h.price + ' € ' + tr("per_night") + '</div>' +
+        '<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:6px;">' +
+        '<span class="miles-pill num">+' + fmt(pts) + ' ' + tr("pts_unit") + '</span>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="openBookingModal(\'' + h.id + '\')">' + tr("btn_book") + '</button>' +
+        '</div></div></div>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderHotels(refreshMap) {
+    var listEl = document.getElementById("hotelsList");
+    var badgeEl = document.getElementById("sourceBadge");
+    var sentinel = document.getElementById("scrollSentinel");
+    if (!listEl) return;
+
+    if (state.isLoadingLive) {
+      document.getElementById("hotelsHeading").textContent = tr("nav_hotels") + " — " + state.searchCity;
+      document.getElementById("hotelsCount").textContent = "";
+      if (badgeEl) { badgeEl.textContent = "LiteAPI…"; badgeEl.classList.add("is-live"); }
+      listEl.innerHTML = '<div class="card muted" style="padding:28px;text-align:center;">' + tr("loading_hotels") + '</div>';
+      if (sentinel) sentinel.textContent = "";
+      return;
+    }
+
+    var isLive = Boolean(state.liveHotels && state.liveHotels.length);
+    if (badgeEl) { badgeEl.textContent = isLive ? "Live • LiteAPI" : "Mode Démo"; badgeEl.classList.toggle("is-live", isLive); }
+
+    var all = getSortedHotels();
+    var slice = all.slice(0, state.visibleCount);
+
+    document.getElementById("hotelsHeading").textContent = tr("nav_hotels") + (state.searchCity ? " — " + state.searchCity : "");
+    document.getElementById("hotelsCount").textContent = tr("count_fmt").replace("{n}", String(all.length));
+
+    var html = "";
+    for (var i = 0; i < slice.length; i++) {
+      var h = slice[i];
+      var total = h.isLive ? h.totalPrice : h.price * state.nights;
+      var pts = h.isLive ? h.potentialMiles : total * h.mult;
+      var fallback = getFallbackPhoto(h.city);
+      var pillHtml = pts > 0
+        ? '<span class="miles-pill num">+' + fmt(pts) + ' ' + (h.isLive ? tr("miles_unit") : tr("pts_unit")) + '</span>'
+        : '<span class="muted" style="font-size:0.78rem;">Non éligible aux miles</span>';
+
+      html += '<article class="card hotel-row">' +
+        '<div class="hotel-row-img-wrap" onclick="openBookingModal(\'' + h.id + '\')">' +
+        '<img class="hotel-row-img" src="' + h.photo + '" alt="' + h.name + '" onerror="this.onerror=null;this.src=\'' + fallback + '\';">' +
+        '<span class="photo-hint">Voir les détails</span>' +
+        '</div>' +
+        '<div class="hotel-row-main">' +
+        '<div>' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">' +
+        '<h3 style="font-size:1.02rem;font-weight:800;cursor:pointer;" onclick="openBookingModal(\'' + h.id + '\')">' + h.name + '</h3>' +
+        '<span class="badge badge-valid num">' + h.rating + '/10</span></div>' +
+        '<div class="muted" style="margin-top:2px;font-size:0.84rem;">' + (h.address || h.city) + ' • ' + "★".repeat(Math.round(h.stars || 4)) + '</div>' +
+        '</div>' +
+        '<div>' + pillHtml + '</div>' +
+        '</div>' +
+        '<div class="hotel-row-side">' +
+        '<div><div class="muted" style="font-size:0.74rem;">' + fmt(Math.round(total / state.nights)) + ' € ' + tr("per_night") + '</div>' +
+        '<div class="num" style="font-size:1.22rem;font-weight:800;">' + fmt(total) + ' €</div></div>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="openBookingModal(\'' + h.id + '\')">' + tr("btn_book") + '</button>' +
+        '</div></article>';
+    }
+    listEl.innerHTML = html;
+
+    if (sentinel) {
+      sentinel.textContent = slice.length < all.length
+        ? "Chargement des hôtels suivants (" + slice.length + " / " + all.length + ")…"
+        : (all.length ? "Tous les hôtels sont affichés (" + all.length + ")" : "");
+    }
+
+    if (refreshMap !== false) updateMapMarkers(all);
+  }
+
+  window.openBookingModal = function (hotelId) {
+    var pool = getActiveHotels().concat(HOTELS);
+    var hotel = pool.find(function (x) { return String(x.id) === String(hotelId); });
+    if (!hotel) return;
+    var nights = Math.max(1, state.nights || 5);
+    var total = hotel.isLive ? hotel.totalPrice : hotel.price * nights;
+    var pts = hotel.isLive ? hotel.potentialMiles : total * hotel.mult;
+    state.pendingHotel = { hotel: hotel, nights: nights, total: total, pts: pts };
+
+    document.getElementById("modalPhoto").src = hotel.photo || getFallbackPhoto(hotel.city);
+    document.getElementById("modalHotelName").textContent = hotel.name;
+    document.getElementById("modalAddress").textContent = (hotel.address || hotel.city) + " • " + "★".repeat(Math.round(hotel.stars || 4));
+    document.getElementById("modalRating").textContent = (hotel.rating || "8.8") + "/10";
+    document.getElementById("modalDesc").textContent = hotel.description || "Établissement partenaire Veloza sélectionné pour son rapport qualité-prix et sa générosité en miles.";
+    document.getElementById("modalRoom").textContent = hotel.roomName || "Chambre Standard";
+    document.getElementById("modalGps").textContent = (hotel.latitude && hotel.longitude)
+      ? Number(hotel.latitude).toFixed(4) + ", " + Number(hotel.longitude).toFixed(4)
+      : hotel.city;
+    document.getElementById("modalDetails").textContent = nights + " nuit(s) • " + fmt(Math.round(total / nights)) + " € / nuit";
+    document.getElementById("modalTotal").textContent = fmt(total) + " €";
+    document.getElementById("modalPts").textContent = "+" + fmt(pts) + " " + (hotel.isLive ? tr("miles_unit") : tr("pts_unit"));
+    document.getElementById("bookingModal").classList.add("open");
+  };
+
+  window.closeModal = function () { document.getElementById("bookingModal").classList.remove("open"); state.pendingHotel = null; };
+
+  window.confirmBooking = function () {
+    var p = state.pendingHotel;
+    if (!p) return;
+    var ref = "VZ-" + String(Math.floor(1000 + Math.random() * 9000));
+    var ci = document.getElementById("hotelsCheckin").value || "2027-02-12";
+    var co = document.getElementById("hotelsCheckout").value || "2027-02-17";
+    state.bookings.unshift({ id: ref, hotel: p.hotel.name, city: p.hotel.city, dates: ci + " → " + co, total: p.total, pts: p.pts, status: "upcoming" });
+    state.pendingPts += p.pts;
+    state.ledger.unshift({ date: "2026-12-27", op: p.hotel.name + " (" + ref + ")", status: "pending", pts: "+" + fmt(p.pts) });
+    closeModal(); updateKPIs(); renderBookings(); renderLedger();
+    showToast(tr("toast_booked") + " • " + ref);
+  };
+
+  window.switchSubtab = function (sub) {
+    state.bookingSub = sub;
+    document.querySelectorAll(".subtab").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-sub") === sub); });
+    renderBookings();
+  };
+
+  function renderBookings() {
+    var up = 0, past = 0, cancel = 0;
+    state.bookings.forEach(function (b) { if (b.status === "upcoming") up++; else if (b.status === "past") past++; else cancel++; });
+    document.getElementById("cntUp").textContent = String(up);
+    document.getElementById("cntPast").textContent = String(past);
+    document.getElementById("cntCancel").textContent = String(cancel);
+    var items = state.bookings.filter(function (b) { return b.status === state.bookingSub; });
+    var wrap = document.getElementById("bookingsContainer");
+    if (!items.length) { wrap.innerHTML = '<div class="card muted" style="padding:24px;text-align:center;">' + tr("empty_bookings") + '</div>'; return; }
+    wrap.innerHTML = items.map(function (b) {
+      var badgeCls = b.status === "upcoming" ? "badge-pending" : (b.status === "past" ? "badge-valid" : "badge-cancel");
+      var badgeLbl = b.status === "upcoming" ? tr("status_pending") : (b.status === "past" ? tr("status_valid") : tr("status_cancel"));
+      var action = b.status === "upcoming" ? '<button type="button" class="btn btn-danger-outline" onclick="cancelBooking(\'' + b.id + '\')">' + tr("btn_cancel") + '</button>' : '';
+      return '<div class="card booking-card"><div><strong>' + b.hotel + '</strong> <span class="badge ' + badgeCls + '">' + badgeLbl + '</span><div class="muted">' + b.city + ' • ' + b.dates + ' • ' + b.id + '</div><div class="num" style="font-weight:700;">' + fmt(b.total) + ' € • +' + fmt(b.pts) + ' ' + tr("pts_unit") + '</div></div>' + action + '</div>';
+    }).join("");
+  }
+
+  window.cancelBooking = function (id) {
+    var b = state.bookings.find(function (x) { return x.id === id && x.status === "upcoming"; });
+    if (!b) return;
+    b.status = "cancelled";
+    state.pendingPts = Math.max(0, state.pendingPts - b.pts);
+    state.ledger.unshift({ date: "2026-12-27", op: b.hotel + " (" + b.id + ")", status: "cancel", pts: "-" + fmt(b.pts) });
+    updateKPIs(); renderBookings(); renderLedger();
+    showToast(tr("toast_cancelled") + " • " + id);
+  };
+
+  function renderPartners() {
+    var grid = document.getElementById("partnersGrid");
+    if (!grid) return;
+    grid.innerHTML = PARTNERS.map(function (p) {
+      return '<button type="button" class="partner-card' + (p.id === state.partnerId ? " selected" : "") + '" onclick="selectPartner(\'' + p.id + '\')"><div style="font-weight:800;font-size:0.9rem;">' + p.name + '</div><div class="muted" style="font-size:0.78rem;margin-top:4px;">' + p.label + '</div></button>';
+    }).join("");
+  }
+  window.selectPartner = function (id) { state.partnerId = id; renderPartners(); updateExchangePreview(); };
+  window.setExchangePct = function (pct) { document.getElementById("exAmount").value = String(Math.max(0, Math.floor((state.availablePts * pct) / 500) * 500)); updateExchangePreview(); };
+  window.updateExchangePreview = function () {
+    var p = PARTNERS.find(function (x) { return x.id === state.partnerId; }) || PARTNERS[0];
+    var amt = parseInt(document.getElementById("exAmount").value, 10) || 0;
+    document.getElementById("exSelectedName").textContent = p.name;
+    document.getElementById("exRatioText").textContent = "Ratio " + p.label;
+    document.getElementById("exReceive").textContent = fmt(Math.floor(amt * p.ratio)) + " " + tr("miles_unit");
+  };
+  window.confirmTransfer = function () {
+    var p = PARTNERS.find(function (x) { return x.id === state.partnerId; }) || PARTNERS[0];
+    var amt = parseInt(document.getElementById("exAmount").value, 10) || 0;
+    if (amt < 1000 || amt > state.availablePts) { showToast(tr("toast_err_pts")); return; }
+    var recv = Math.floor(amt * p.ratio);
+    state.availablePts -= amt; state.transferredMiles += recv;
+    state.ledger.unshift({ date: "2026-12-27", op: p.name, status: "valid", pts: "-" + fmt(amt) });
+    updateKPIs(); renderLedger(); updateExchangePreview();
+    showToast(tr("toast_transfer") + " • +" + fmt(recv) + " " + tr("miles_unit"));
+  };
+  window.saveProfile = function () { showToast(tr("toast_saved")); };
+  function renderLedger() {
+    var tbody = document.getElementById("ledgerBody");
+    if (!tbody) return;
+    tbody.innerHTML = state.ledger.map(function (r) {
+      var cls = r.status === "pending" ? "badge-pending" : (r.status === "cancel" ? "badge-cancel" : "badge-valid");
+      var lbl = r.status === "pending" ? tr("status_pending") : (r.status === "cancel" ? tr("status_cancel") : tr("status_valid"));
+      return '<tr><td class="num">' + r.date + '</td><td>' + r.op + '</td><td><span class="badge ' + cls + '">' + lbl + '</span></td><td class="num" style="text-align:right;font-weight:700;">' + r.pts + '</td></tr>';
+    }).join("");
+  }
+  function updateKPIs() {
+    var availStr = fmt(state.availablePts) + " " + tr("pts_unit");
+    document.getElementById("exAvailableText").textContent = availStr;
+    document.getElementById("kpiAvailable").textContent = availStr;
+    document.getElementById("kpiPending").textContent = fmt(state.pendingPts) + " " + tr("pts_unit");
+    document.getElementById("kpiTransferred").textContent = fmt(state.transferredMiles) + " " + tr("miles_unit");
+  }
+
+  var heroEl = document.getElementById("heroArtwork");
+  if (heroEl && SCENES.hero) heroEl.src = SCENES.hero;
+  updateKPIs(); renderFeatured(); renderHotels(true); renderBookings(); renderPartners(); updateExchangePreview(); renderLedger(); setupInfiniteScroll();
+
+  // ==========================================================================
+  // featured_home_loader.js — intégré automatiquement
+  // Appelle /api/featured au chargement de la page d'accueil pour afficher
+  // 1 vraie photo d'hôtel en Hero + 3 hôtels phares aléatoires (fort taux de miles)
+  // dans des villes différentes.
+  // ==========================================================================
+  async function loadDynamicFeaturedAndHero() {
+    try {
+      var res = await fetch("/api/featured");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      var data = await res.json();
+
+      if (data.hero && data.hero.photo) {
+        var heroEl = document.getElementById("heroArtwork");
+        if (heroEl) {
+          heroEl.onerror = function () {
+            this.onerror = null;
+            if (typeof SCENES !== "undefined" && SCENES.hero) {
+              this.src = SCENES.hero;
+            }
+          };
+          heroEl.src = data.hero.photo;
+          heroEl.alt = data.hero.name + " — " + data.hero.city;
         }
-        state.bookings.forEach(function (b) {
-          var item = document.createElement("div");
-          item.className = "booking-item";
-          item.innerHTML =
-            "<div><strong>" + b.hotel + "</strong><div class='card-meta'>" + b.city + " • " + b.nights + " nuit(s) • " + fmt(b.total) + " €</div></div>" +
-            '<div class="miles-pill">+' + fmt(b.miles) + " miles</div>";
-          list.appendChild(item);
-        });
-      }
 
-      function updateConvertPreview() {
-        var sel = document.getElementById("partnerSelect");
-        var opt = sel.options[sel.selectedIndex];
-        var ratio = parseFloat(opt.getAttribute("data-ratio")) || 1;
-        var amount = parseInt(document.getElementById("convertAmount").value, 10) || 0;
-        var out = Math.floor(amount / ratio);
-        document.getElementById("convertPreview").textContent =
-          "Estimation : " + fmt(amount) + " miles Veloza → " + fmt(out) + " " + opt.value;
-      }
-
-      window.__openBooking = function (id) {
-        var h = state.rawHotels.find(function (item) { return item.id === id; });
-        if (!h) return;
-        state.selectedHotel = h;
-        var m = getHotelMetrics(h);
-        document.getElementById("modalImg").src = h.photo || getFallbackPhoto(h.city);
-        document.getElementById("modalTitle").textContent = h.name;
-        document.getElementById("modalMeta").textContent = (h.city || state.searchCity) + " • " + state.nights + " nuit(s) • " + state.guests + " adulte(s) • Programme " + state.program;
-        document.getElementById("modalMiles").textContent = "+" + fmt(m.miles) + " miles estimés";
-        document.getElementById("modalPrice").textContent = fmt(m.total) + " € au total";
-        document.getElementById("bookingModal").classList.add("open");
-      };
-
-      // Events
-      document.getElementById("closeModalBtn").addEventListener("click", function () {
-        document.getElementById("bookingModal").classList.remove("open");
-      });
-
-      document.getElementById("confirmBookingBtn").addEventListener("click", function () {
-        var h = state.selectedHotel;
-        if (!h) return;
-        var m = getHotelMetrics(h);
-        state.balance += m.miles;
-        state.bookings.unshift({ hotel: h.name, city: h.city || state.searchCity, nights: state.nights, total: m.total, miles: m.miles });
-        saveState();
-        syncBalances();
-        renderBookings();
-        document.getElementById("bookingModal").classList.remove("open");
-      });
-
-      document.getElementById("searchForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        state.nights = parseInt(document.getElementById("nightsSelect").value, 10) || 2;
-        state.guests = parseInt(document.getElementById("guestsSelect").value, 10) || 2;
-        state.program = document.getElementById("programSelect").value;
-        loadHotels(document.getElementById("cityInput").value.trim() || "Paris");
-      });
-
-      document.querySelectorAll(".city-chip").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var city = btn.getAttribute("data-city");
-          document.getElementById("cityInput").value = city;
-          loadHotels(city);
-        });
-      });
-
-      document.getElementById("sortSelect").addEventListener("change", applyFiltersAndRender);
-      document.getElementById("minRatingSelect").addEventListener("change", applyFiltersAndRender);
-
-      document.getElementById("toggleDarkBtn").addEventListener("click", function () {
-        document.getElementById("hotelsMap").classList.toggle("dark-tiles");
-      });
-
-      document.getElementById("recenterBtn").addEventListener("click", function () {
-        updateMapMarkers(state.displayedHotels);
-      });
-
-      document.querySelectorAll(".tab-btn[data-tab]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var target = btn.getAttribute("data-tab");
-          document.querySelectorAll(".tab-btn[data-tab]").forEach(function (b) { b.classList.remove("active"); });
-          document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
-          btn.classList.add("active");
-          document.getElementById(target).classList.add("active");
-          if (target === "searchTab" && mapInstance) {
-            setTimeout(function () { mapInstance.invalidateSize(); }, 120);
-          }
-        });
-      });
-
-      document.getElementById("brandHome").addEventListener("click", function () {
-        document.querySelector('.tab-btn[data-tab="searchTab"]').click();
-      });
-
-      document.getElementById("partnerSelect").addEventListener("change", updateConvertPreview);
-      document.getElementById("convertAmount").addEventListener("input", updateConvertPreview);
-
-      document.getElementById("convertBtn").addEventListener("click", function () {
-        var sel = document.getElementById("partnerSelect");
-        var opt = sel.options[sel.selectedIndex];
-        var ratio = parseFloat(opt.getAttribute("data-ratio")) || 1;
-        var amount = parseInt(document.getElementById("convertAmount").value, 10) || 0;
-        var res = document.getElementById("convertResult");
-        if (amount <= 0 || amount > state.balance) {
-          res.textContent = "Montant invalide ou solde insuffisant.";
-          return;
+        var badgeEl = document.querySelector(".hero-badge");
+        if (badgeEl && data.hero.potentialMiles > 0) {
+          badgeEl.textContent =
+            data.hero.name + " (" + data.hero.city + ") • +" +
+            fmt(data.hero.potentialMiles) + " miles sur 5 nuits";
         }
-        var converted = Math.floor(amount / ratio);
-        state.balance -= amount;
-        saveState();
-        syncBalances();
-        res.textContent = "Conversion validée : -" + fmt(amount) + " miles Veloza → +" + fmt(converted) + " " + opt.value + ".";
-      });
+      }
 
-      // Init
-      var tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 14);
-      document.getElementById("checkInInput").value = tomorrow.toISOString().split("T")[0];
-      syncBalances();
-      renderPartners();
-      renderBookings();
-      updateConvertPreview();
-      ensureMap();
-      loadHotels("Paris");
-    })();
-  </script>
+      if (data.featured && data.featured.length) {
+        var grid = document.getElementById("featuredGrid");
+        if (!grid) return;
+
+        state.featuredLive = data.featured;
+
+        var html = "";
+        for (var i = 0; i < data.featured.length; i++) {
+          var h = data.featured[i];
+          var fallback = typeof getFallbackPhoto === "function" ? getFallbackPhoto(h.city) : "";
+          html +=
+            '<div class="card featured-card">' +
+              '<img class="featured-thumb" src="' + h.photo + '" alt="' + h.name + '" ' +
+                'onerror="this.onerror=null;this.src=\'' + fallback + '\';" ' +
+                'onclick="openFeaturedLiveModal(\'' + h.id + '\')">' +
+              '<div class="featured-body">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                  '<strong style="font-size:0.98rem;">' + h.name + '</strong>' +
+                  '<span class="badge badge-valid num">' + (h.rating || "9.0") + '/10</span>' +
+                '</div>' +
+                '<div class="muted">' + h.city + ' • ' + fmt(Math.round(h.pricePerNight)) + ' € / nuit</div>' +
+                '<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:6px;">' +
+                  '<span class="miles-pill num">+' + fmt(h.potentialMiles) + ' miles</span>' +
+                  '<button type="button" class="btn btn-primary btn-sm" onclick="openFeaturedLiveModal(\'' + h.id + '\')">' + tr("btn_book") + '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        }
+        grid.innerHTML = html;
+      }
+    } catch (e) {
+      // Repli silencieux sur les hôtels de démo déjà affichés si /api/featured échoue
+    }
+  }
+
+  window.openFeaturedLiveModal = function (hotelId) {
+    var list = state.featuredLive || [];
+    var h = list.find(function (x) { return String(x.id) === String(hotelId); });
+    if (!h) return;
+    state.nights = h.nights || 5;
+    if (!state.liveHotels) state.liveHotels = [];
+    if (!state.liveHotels.some(function (x) { return String(x.id) === String(h.id); })) {
+      state.liveHotels.push({
+        id: String(h.id),
+        city: h.city,
+        name: h.name,
+        address: h.address || "",
+        stars: h.stars || 4,
+        rating: h.rating || 8.9,
+        description: h.description || "",
+        roomName: h.roomName || "Chambre Standard",
+        price: h.pricePerNight,
+        totalPrice: h.totalPrice,
+        potentialMiles: h.potentialMiles,
+        marginPct: h.marginPct,
+        latitude: h.latitude,
+        longitude: h.longitude,
+        photo: h.photo,
+        isLive: true
+      });
+    }
+    openBookingModal(String(h.id));
+  };
+
+  loadDynamicFeaturedAndHero();
+})();
+</script>
 </body>
 </html>
