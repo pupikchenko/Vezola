@@ -7,27 +7,27 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
   :root {
-    --bg: #F4F5F6;
-    --surface: #FFFFFF;
-    --surface-soft: #ECEEF1;
-    --text: #111315;
-    --text-muted: #525860;
-    --border: #C5CBD2;
-    --border-light: #DFE3E8;
-    --brand: #111315;
-    --brand-hover: #272B30;
-    --charcoal-mid: #1C1F24;
-    --charcoal-border: #2E333A;
-    --graphite-slate: #3F444B;
-    --accent: #8A5A1E;
-    --accent-soft: #F3ECE1;
-    --neutral-badge: #1F2429;
-    --neutral-badge-soft: #E5E8EC;
-    --red: #8F2424;
-    --red-soft: #F9E6E6;
+    --bg: #2F2F2F;
+    --surface: #3A3A3A;
+    --surface-soft: #444444;
+    --text: #F2F2F2;
+    --text-muted: #B8B8B8;
+    --border: #555555;
+    --border-light: #4A4A4A;
+    --brand: #1A1A1A;
+    --brand-hover: #2B2B2B;
+    --charcoal-mid: #242424;
+    --charcoal-border: #444444;
+    --graphite-slate: #525252;
+    --accent: #D6A85C;
+    --accent-soft: #3D3322;
+    --neutral-badge: #262626;
+    --neutral-badge-soft: #4A4A4A;
+    --red: #FF8A8A;
+    --red-soft: #4A2626;
     --gold: #D6A85C;
-    --shadow-sm: 0 1px 2px rgba(17, 19, 21, 0.08);
-    --shadow-md: 0 10px 28px rgba(17, 19, 21, 0.16);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
@@ -280,9 +280,9 @@
     height: 112px;
     background:
       linear-gradient(135deg, rgba(17,19,21,0.12), rgba(214,168,92,0.18)),
-      repeating-linear-gradient(0deg, #E5E8EC 0px, #E5E8EC 1px, transparent 1px, transparent 22px),
-      repeating-linear-gradient(90deg, #E5E8EC 0px, #E5E8EC 1px, transparent 1px, transparent 22px),
-      #F4F5F6;
+      repeating-linear-gradient(0deg, #4A4A4A 0px, #4A4A4A 1px, transparent 1px, transparent 22px),
+      repeating-linear-gradient(90deg, #4A4A4A 0px, #4A4A4A 1px, transparent 1px, transparent 22px),
+      #2F2F2F;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -302,7 +302,7 @@
     border: none;
     border-top: 1px solid var(--border-light);
     background: var(--surface);
-    color: var(--brand);
+    color: var(--gold);
     padding: 10px 12px;
     font-family: var(--font);
     font-size: 0.85rem;
@@ -479,7 +479,7 @@
   .miles-pill {
     display: inline-flex; align-items: center; gap: 6px;
     background: var(--accent-soft); color: var(--accent);
-    border: 1px solid #E6CFA0; padding: 4px 10px;
+    border: 1px solid #755A2B; padding: 4px 10px;
     border-radius: 999px; font-size: 0.76rem; font-weight: 700;
   }
 
