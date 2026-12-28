@@ -220,69 +220,194 @@
   .featured-thumb:hover { opacity: 0.93; }
   .featured-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
 
-  /* HOTELS SPLIT LAYOUT (LIST + INTERACTIVE MAP) */
-  .sort-bar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 16px;
+  /* HOTELS.COM-INSPIRED LAYOUT (LEFT SIDEBAR FILTERS + RIGHT RESULTS) */
+  .results-topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; margin: 16px 0 14px;
   }
-  .sort-btn {
+  .results-topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .results-topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sort-select {
     border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    padding: 7px 13px; border-radius: 999px; font-family: var(--font);
-    font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    padding: 8px 12px; border-radius: 999px; font-family: var(--font);
+    font-size: 0.84rem; font-weight: 600; cursor: pointer; outline: none;
   }
-  .sort-btn.active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
   .live-badge {
-    margin-left: auto; font-size: 0.75rem; font-weight: 700; padding: 4px 10px;
+    font-size: 0.75rem; font-weight: 700; padding: 4px 10px;
     border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text-muted);
   }
   .live-badge.is-live { background: var(--neutral-badge); border-color: var(--neutral-badge); color: var(--gold); }
 
-  .map-toggle-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    border: 1px solid var(--brand); background: var(--brand); color: #FFFFFF;
-    padding: 7px 14px; border-radius: 999px; font-family: var(--font);
-    font-size: 0.82rem; font-weight: 700; cursor: pointer;
-  }
-  @media (min-width: 1024px) {
-    .map-toggle-btn { display: none; }
-  }
-
   .hotels-layout {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 20px;
     align-items: start;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: 960px) {
     .hotels-layout {
-      grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.95fr);
+      grid-template-columns: 280px minmax(0, 1fr);
     }
   }
 
-  .map-panel {
-    display: none;
-    position: sticky;
-    top: 76px;
-    height: calc(100vh - 104px);
-    min-height: 460px;
+  .filters-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  @media (min-width: 960px) {
+    .filters-sidebar {
+      position: sticky;
+      top: 76px;
+    }
+  }
+
+  .map-preview-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
     border-radius: var(--radius-md);
     overflow: hidden;
-    border: 1px solid var(--border);
-    background: var(--charcoal-mid);
     box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
-  @media (min-width: 1024px) {
-    .map-panel { display: block; }
+  .map-preview-card:hover {
+    border-color: var(--brand);
+    box-shadow: var(--shadow-md);
   }
-  .hotels-layout.mobile-map-open .map-panel {
-    display: block;
+  .map-preview-thumb {
     position: relative;
-    top: 0;
-    height: 440px;
+    height: 112px;
+    background:
+      linear-gradient(135deg, rgba(17,19,21,0.12), rgba(214,168,92,0.18)),
+      repeating-linear-gradient(0deg, #E5E8EC 0px, #E5E8EC 1px, transparent 1px, transparent 22px),
+      repeating-linear-gradient(90deg, #E5E8EC 0px, #E5E8EC 1px, transparent 1px, transparent 22px),
+      #F4F5F6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
-  .hotels-layout.mobile-map-open .list-panel {
-    display: none;
+  .map-preview-pin {
+    background: var(--brand);
+    color: var(--gold);
+    border: 1.5px solid var(--gold);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+  }
+  .map-preview-cta {
+    width: 100%;
+    border: none;
+    border-top: 1px solid var(--border-light);
+    background: var(--surface);
+    color: var(--brand);
+    padding: 10px 12px;
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .map-preview-cta:hover { background: var(--surface-soft); }
+
+  .filter-card {
+    background: var(--surface);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-light);
+  }
+  .filter-group:first-child {
+    padding-top: 0;
+    border-top: none;
+  }
+  .filter-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .filter-input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 0.86rem;
+    outline: none;
+  }
+  .filter-input:focus { border-color: var(--brand); }
+  .price-range-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .price-box label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .filter-chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-family: var(--font);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .filter-chip.active {
+    background: var(--brand);
+    color: #FFFFFF;
+    border-color: var(--brand);
+  }
+  .filter-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .filter-check input { width: 15px; height: 15px; accent-color: var(--brand); cursor: pointer; }
+
+  /* Full interactive map modal */
+  .map-modal-card {
+    width: 100%;
+    max-width: 1120px;
+    height: 82vh;
+    max-height: 760px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-md);
   }
   #hotelsMap {
+    flex: 1;
     width: 100%;
     height: 100%;
     z-index: 1;
@@ -570,7 +695,7 @@
     </div>
   </section>
 
-  <!-- 2. HÔTELS (AVEC CARTE INTERACTIVE + SCROLL INFINI 10 PAR 10) -->
+  <!-- 2. HÔTELS (ORGANISATION TYPE HOTELS.COM : FILTRES + CARTE À GAUCHE, RÉSULTATS À DROITE) -->
   <section id="tab-hotels" class="tab-panel">
     <div class="container">
       <form class="search-bar" onsubmit="submitSearch(event, 'hotels')">
@@ -598,28 +723,87 @@
         <button type="submit" class="search-submit" data-i18n="btn_search">Rechercher</button>
       </form>
 
-      <div class="section-head" style="margin-top:18px; margin-bottom:6px;">
-        <h1 id="hotelsHeading" style="font-size:1.35rem; font-weight:800;">Hôtels</h1>
-        <span id="hotelsCount" class="muted num"></span>
-      </div>
-
-      <div class="sort-bar">
-        <button type="button" class="sort-btn active" data-sort="recommended" onclick="setSort('recommended')" data-i18n="sort_rec">Recommandés</button>
-        <button type="button" class="sort-btn" data-sort="price" onclick="setSort('price')" data-i18n="sort_price">Prix croissant</button>
-        <button type="button" class="sort-btn" data-sort="miles" onclick="setSort('miles')" data-i18n="sort_miles">Plus de miles</button>
-        <button type="button" class="sort-btn" data-sort="ratio" onclick="setSort('ratio')" data-i18n="sort_ratio">Meilleur ratio miles/€</button>
-        <button type="button" id="mobileMapToggle" class="map-toggle-btn" onclick="toggleMobileMap()">Carte</button>
-        <span id="sourceBadge" class="live-badge">Mode Démo</span>
+      <div class="results-topbar">
+        <div class="results-topbar-left">
+          <h1 id="hotelsHeading" style="font-size:1.3rem; font-weight:800;">Hôtels</h1>
+          <span id="hotelsCount" class="muted num"></span>
+          <span id="sourceBadge" class="live-badge">Mode Démo</span>
+        </div>
+        <div class="results-topbar-right">
+          <select id="sortSelect" class="sort-select" aria-label="Trier les résultats" onchange="setSort(this.value)">
+            <option value="recommended" data-i18n="sort_rec">Trier : Recommandés</option>
+            <option value="price" data-i18n="sort_price">Prix croissant</option>
+            <option value="miles" data-i18n="sort_miles">Plus de miles</option>
+            <option value="ratio" data-i18n="sort_ratio">Meilleur ratio miles/€</option>
+          </select>
+        </div>
       </div>
 
       <div id="hotelsLayout" class="hotels-layout">
+        <!-- SIDEBAR GAUCHE -->
+        <aside class="filters-sidebar">
+          <!-- Aperçu carte + bouton Afficher la carte -->
+          <div class="map-preview-card" onclick="openMapModal()">
+            <div class="map-preview-thumb">
+              <span class="map-preview-pin">Carte des prix</span>
+            </div>
+            <button type="button" class="map-preview-cta" onclick="event.stopPropagation(); openMapModal();">Afficher la carte</button>
+          </div>
+
+          <!-- Filtres -->
+          <div class="filter-card">
+            <div class="filter-group">
+              <label class="filter-title" for="filterName">Nom de l'hébergement</label>
+              <input id="filterName" class="filter-input" type="text" placeholder="ex. : Marriott, Suite…" oninput="applyFilters()">
+            </div>
+
+            <div class="filter-group">
+              <div class="filter-title">Filtrer par</div>
+              <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted);">Tarif par nuit (€)</div>
+              <div class="price-range-row">
+                <div class="price-box">
+                  <label for="filterMinPrice">Min.</label>
+                  <input id="filterMinPrice" class="filter-input num" type="number" min="0" step="10" placeholder="0 €" oninput="applyFilters()">
+                </div>
+                <div class="price-box">
+                  <label for="filterMaxPrice">Max.</label>
+                  <input id="filterMaxPrice" class="filter-input num" type="number" min="0" step="10" placeholder="1000 €+" oninput="applyFilters()">
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <div class="filter-title">Catégorie d'étoiles</div>
+              <div class="chip-row" id="starsFilterRow">
+                <button type="button" class="filter-chip" data-star="5" onclick="toggleStarFilter(5)">5 ★</button>
+                <button type="button" class="filter-chip" data-star="4" onclick="toggleStarFilter(4)">4 ★</button>
+                <button type="button" class="filter-chip" data-star="3" onclick="toggleStarFilter(3)">3 ★</button>
+              </div>
+            </div>
+
+            <div class="filter-group">
+              <div class="filter-title">Note des voyageurs</div>
+              <label class="filter-check"><input type="radio" name="ratingFilter" value="0" checked onchange="applyFilters()"> Toutes les notes</label>
+              <label class="filter-check"><input type="radio" name="ratingFilter" value="9" onchange="applyFilters()"> 9+ Excellent</label>
+              <label class="filter-check"><input type="radio" name="ratingFilter" value="8" onchange="applyFilters()"> 8+ Très bien</label>
+              <label class="filter-check"><input type="radio" name="ratingFilter" value="7" onchange="applyFilters()"> 7+ Bien</label>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-check">
+                <input id="filterMilesOnly" type="checkbox" onchange="applyFilters()">
+                <strong>Hôtels éligibles aux miles</strong>
+              </label>
+              <button type="button" class="btn btn-secondary btn-sm" style="width:100%; margin-top:4px;" onclick="resetFilters()">Réinitialiser les filtres</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- COLONNE DROITE : RÉSULTATS -->
         <div class="list-panel">
           <div id="hotelsList" class="hotel-list"></div>
           <div id="scrollSentinel" class="scroll-sentinel"></div>
         </div>
-        <aside class="map-panel">
-          <div id="hotelsMap"></div>
-        </aside>
       </div>
     </div>
   </section>
@@ -767,6 +951,17 @@
 
         <button type="button" class="btn btn-primary" style="width:100%;" onclick="confirmBooking()" data-i18n="btn_confirm_booking">Confirmer la réservation</button>
       </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE MAP MODAL -->
+  <div id="mapModal" class="modal-backdrop" role="dialog" aria-modal="true" onclick="if(event.target===this)closeMapModal()">
+    <div class="map-modal-card">
+      <div class="modal-head">
+        <strong id="mapModalTitle">Carte des hôtels</strong>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeMapModal()">✕</button>
+      </div>
+      <div id="hotelsMap"></div>
     </div>
   </div>
 
@@ -947,6 +1142,12 @@
     isLoadingLive: false,
     visibleCount: PAGE_SIZE,
     mobileMapOpen: false,
+    filterName: "",
+    filterMinPrice: null,
+    filterMaxPrice: null,
+    filterStars: [],
+    filterMinRating: 0,
+    filterMilesOnly: false,
     availablePts: 18500,
     pendingPts: 14400,
     transferredMiles: 32000,
@@ -1025,6 +1226,23 @@
       });
       if (!filtered.length) filtered = HOTELS.slice();
     }
+    // Apply sidebar filters
+    var nameQ = (state.filterName || "").trim().toLowerCase();
+    filtered = filtered.filter(function (h) {
+      if (nameQ && (h.name || "").toLowerCase().indexOf(nameQ) === -1 && (h.address || "").toLowerCase().indexOf(nameQ) === -1) return false;
+      var total = h.isLive ? h.totalPrice : h.price * state.nights;
+      var perNight = total / Math.max(1, state.nights || 1);
+      if (state.filterMinPrice !== null && perNight < state.filterMinPrice) return false;
+      if (state.filterMaxPrice !== null && perNight > state.filterMaxPrice) return false;
+      if (state.filterStars && state.filterStars.length) {
+        var st = Math.round(h.stars || 4);
+        if (state.filterStars.indexOf(st) === -1) return false;
+      }
+      if (state.filterMinRating > 0 && Number(h.rating || 0) < state.filterMinRating) return false;
+      if (state.filterMilesOnly && computeConservativeMiles(h, total) <= 0) return false;
+      return true;
+    });
+
     filtered.sort(function (a, b) {
       var totalA = a.isLive ? a.totalPrice : a.price * state.nights;
       var totalB = b.isLive ? b.totalPrice : b.price * state.nights;
@@ -1119,6 +1337,65 @@
     }
     setTimeout(function () { map.invalidateSize(); }, 150);
   }
+
+  window.openMapModal = function () {
+    var modal = document.getElementById("mapModal");
+    var title = document.getElementById("mapModalTitle");
+    if (title) title.textContent = "Carte des hôtels — " + (state.searchCity || "");
+    if (modal) modal.classList.add("open");
+    setTimeout(function () {
+      updateMapMarkers(getSortedHotels());
+      if (mapInstance) mapInstance.invalidateSize();
+    }, 150);
+  };
+  window.closeMapModal = function () {
+    var modal = document.getElementById("mapModal");
+    if (modal) modal.classList.remove("open");
+  };
+
+  window.applyFilters = function () {
+    var nameEl = document.getElementById("filterName");
+    var minEl = document.getElementById("filterMinPrice");
+    var maxEl = document.getElementById("filterMaxPrice");
+    var milesEl = document.getElementById("filterMilesOnly");
+    var ratingEl = document.querySelector('input[name="ratingFilter"]:checked');
+    state.filterName = nameEl ? nameEl.value : "";
+    state.filterMinPrice = (minEl && minEl.value !== "") ? Number(minEl.value) : null;
+    state.filterMaxPrice = (maxEl && maxEl.value !== "") ? Number(maxEl.value) : null;
+    state.filterMinRating = ratingEl ? Number(ratingEl.value) : 0;
+    state.filterMilesOnly = Boolean(milesEl && milesEl.checked);
+    state.visibleCount = PAGE_SIZE;
+    renderHotels(false);
+  };
+
+  window.toggleStarFilter = function (star) {
+    var idx = state.filterStars.indexOf(star);
+    if (idx === -1) state.filterStars.push(star);
+    else state.filterStars.splice(idx, 1);
+    document.querySelectorAll("#starsFilterRow .filter-chip").forEach(function (btn) {
+      var s = Number(btn.getAttribute("data-star"));
+      btn.classList.toggle("active", state.filterStars.indexOf(s) !== -1);
+    });
+    state.visibleCount = PAGE_SIZE;
+    renderHotels(false);
+  };
+
+  window.resetFilters = function () {
+    state.filterName = "";
+    state.filterMinPrice = null;
+    state.filterMaxPrice = null;
+    state.filterStars = [];
+    state.filterMinRating = 0;
+    state.filterMilesOnly = false;
+    var nameEl = document.getElementById("filterName"); if (nameEl) nameEl.value = "";
+    var minEl = document.getElementById("filterMinPrice"); if (minEl) minEl.value = "";
+    var maxEl = document.getElementById("filterMaxPrice"); if (maxEl) maxEl.value = "";
+    var milesEl = document.getElementById("filterMilesOnly"); if (milesEl) milesEl.checked = false;
+    var r0 = document.querySelector('input[name="ratingFilter"][value="0"]'); if (r0) r0.checked = true;
+    document.querySelectorAll("#starsFilterRow .filter-chip").forEach(function (btn) { btn.classList.remove("active"); });
+    state.visibleCount = PAGE_SIZE;
+    renderHotels(false);
+  };
 
   window.toggleMobileMap = function () {
     state.mobileMapOpen = !state.mobileMapOpen;
@@ -1249,9 +1526,8 @@
   window.setSort = function (sortKey) {
     state.sort = sortKey;
     state.visibleCount = PAGE_SIZE;
-    document.querySelectorAll(".sort-btn").forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-sort") === sortKey);
-    });
+    var sel = document.getElementById("sortSelect");
+    if (sel) sel.value = sortKey;
     renderHotels(true);
   };
 
