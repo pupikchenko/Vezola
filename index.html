@@ -773,10 +773,9 @@
         </div>
         <div class="results-topbar-right">
           <select id="sortSelect" class="sort-select" aria-label="Trier les résultats" onchange="setSort(this.value)">
-            <option value="recommended" data-i18n="sort_rec">Trier : Recommandés</option>
+            <option value="recommended" data-i18n="sort_rec">Trier : Recommandations</option>
             <option value="price" data-i18n="sort_price">Prix croissant</option>
             <option value="miles" data-i18n="sort_miles">Plus de miles</option>
-            <option value="ratio" data-i18n="sort_ratio">Meilleur ratio miles/€</option>
           </select>
         </div>
       </div>
@@ -1112,7 +1111,7 @@
       step1_t: "Réservez au tarif public", step1_d: "Choisissez parmi nos hôtels partenaires au même prix que sur les sites classiques.",
       step2_t: "Cumulez des points VELOZA", step2_d: "Vos points sont affichés dès la réservation et validés après le départ.",
       step3_t: "Transférez en miles", step3_d: "Convertissez vers Flying Blue, Avios, Miles & More ou ALL Accor.",
-      featured_title: "Hôtels phares", sort_rec: "Recommandés", sort_price: "Prix croissant", sort_miles: "Plus de miles", sort_ratio: "Meilleur ratio miles/€",
+      featured_title: "Hôtels phares", sort_rec: "Recommandations", sort_price: "Prix croissant", sort_miles: "Plus de miles",
       bookings_title: "Mes réservations", bookings_sub: "Gérez vos séjours à venir, passés et annulés.", btn_new_booking: "Nouvelle réservation",
       sub_up: "À venir", sub_past: "Passées", sub_cancel: "Annulées",
       btn_cancel: "Annuler", status_pending: "En attente", status_valid: "Validée", status_cancel: "Annulée",
@@ -1292,11 +1291,9 @@
       var ptsB = computeConservativeMiles(b, totalB);
       if (state.sort === "price") return totalA - totalB;
       if (state.sort === "miles") return ptsB - ptsA;
-      if (state.sort === "ratio") {
-        var ratioA = totalA > 0 ? ptsA / totalA : 0;
-        var ratioB = totalB > 0 ? ptsB / totalB : 0;
-        return ratioB - ratioA;
-      }
+      var ratioA = totalA > 0 ? ptsA / totalA : 0;
+      var ratioB = totalB > 0 ? ptsB / totalB : 0;
+      if (ratioB !== ratioA) return ratioB - ratioA;
       return (b.rating || 0) - (a.rating || 0);
     });
     return filtered;
