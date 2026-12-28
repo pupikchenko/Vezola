@@ -466,6 +466,36 @@
     transition: transform 0.25s ease;
   }
   .hotel-row-img-wrap:hover .hotel-row-img { transform: scale(1.04); }
+
+  /* Miles multiplier badge positioned bottom-left on hotel images */
+  .hotel-img-wrap,
+  .featured-img-wrap {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    background: var(--charcoal-mid);
+    cursor: pointer;
+  }
+  .miles-img-badge {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(135deg, #111315 0%, #242424 100%);
+    color: #F4C97A;
+    border: 1.5px solid #D6A85C;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+  }
+
   .photo-hint {
     position: absolute; bottom: 8px; left: 8px;
     background: rgba(17,19,21,0.78); color: #FFFFFF;
@@ -1549,9 +1579,15 @@
     var html = "";
     for (var i = 0; i < 3; i++) {
       var h = HOTELS[i];
-      var pts = h.price * 5 * h.mult;
+      var totalFeat = h.price * 5;
+      var pts = computeConservativeMiles(h, totalFeat);
+      var ratioFeat = totalFeat > 0 ? (pts / totalFeat) : 0;
+      var featBadge = pts > 0 ? '<span class="miles-img-badge num">' + ratioFeat.toFixed(1) + 'x miles / €</span>' : '';
       html += '<div class="card featured-card">' +
-        '<img class="featured-thumb" src="' + h.photo + '" alt="' + h.name + '" onclick="openBookingModal(\'' + h.id + '\')">' +
+        '<div class="featured-img-wrap" onclick="openBookingModal(\'' + h.id + '\')">' +
+        '<img class="featured-thumb" src="' + h.photo + '" alt="' + h.name + '">' +
+        featBadge +
+        '</div>' +
         '<div class="featured-body">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
         '<strong style="font-size:0.98rem;">' + h.name + '</strong>' +
@@ -1600,10 +1636,14 @@
         ? '<span class="miles-pill num">+' + fmt(pts) + ' ' + (h.isLive ? tr("miles_unit") : tr("pts_unit")) + ' • ' + ratio.toFixed(1) + 'x / €</span>'
         : '<span class="muted" style="font-size:0.78rem;">Non éligible aux miles</span>';
 
+      var imgBadgeHtml = pts > 0
+        ? '<span class="miles-img-badge num">' + ratio.toFixed(1) + 'x miles / €</span>'
+        : '';
+
       html += '<article class="card hotel-row">' +
         '<div class="hotel-row-img-wrap" onclick="openBookingModal(\'' + h.id + '\')">' +
         '<img class="hotel-row-img" src="' + h.photo + '" alt="' + h.name + '" onerror="this.onerror=null;this.src=\'' + fallback + '\';">' +
-        '<span class="photo-hint">Voir les détails</span>' +
+        imgBadgeHtml +
         '</div>' +
         '<div class="hotel-row-main">' +
         '<div>' +
@@ -1773,11 +1813,15 @@
         for (var i = 0; i < data.featured.length; i++) {
           var h = data.featured[i];
           var fallback = typeof getFallbackPhoto === "function" ? getFallbackPhoto(h.city) : "";
+          var liveRatio = h.totalPrice > 0 ? (h.potentialMiles / h.totalPrice) : 0;
+          var liveFeatBadge = h.potentialMiles > 0 ? '<span class="miles-img-badge num">' + liveRatio.toFixed(1) + 'x miles / €</span>' : '';
           html +=
             '<div class="card featured-card">' +
-              '<img class="featured-thumb" src="' + h.photo + '" alt="' + h.name + '" ' +
-                'onerror="this.onerror=null;this.src=\'' + fallback + '\';" ' +
-                'onclick="openFeaturedLiveModal(\'' + h.id + '\')">' +
+              '<div class="featured-img-wrap" onclick="openFeaturedLiveModal(\'' + h.id + '\')">' +
+                '<img class="featured-thumb" src="' + h.photo + '" alt="' + h.name + '" ' +
+                  'onerror="this.onerror=null;this.src=\'' + fallback + '\';">' +
+                liveFeatBadge +
+              '</div>' +
               '<div class="featured-body">' +
                 '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
                   '<strong style="font-size:0.98rem;">' + h.name + '</strong>' +
