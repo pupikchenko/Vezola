@@ -631,10 +631,6 @@
       <img id="heroArtwork" class="hero-art" alt="Piscine à débordement méditerranéenne au coucher du soleil">
       <div class="hero-scrim">
         <div class="hero-inner">
-          <span class="hero-badge" data-i18n="hero_badge">5 nuits réservées dans cet hôtel et vous avez un billet en Business Class</span>
-          <h1 data-i18n="hero_title">5 nuits réservées dans cet hôtel et vous avez un billet en Business Class.</h1>
-          <p data-i18n="hero_sub">Tarifs publics alignés sur les grandes plateformes, cumulez des miles aériens sans carte bancaire imposée.</p>
-
           <form class="search-bar" onsubmit="submitSearch(event, 'home')">
             <div class="search-field">
               <label for="homeDest" data-i18n="lbl_dest">Destination</label>
@@ -1750,27 +1746,6 @@
       var res = await fetch("/api/featured");
       if (!res.ok) throw new Error("HTTP " + res.status);
       var data = await res.json();
-
-      if (data.hero && data.hero.photo) {
-        var heroEl = document.getElementById("heroArtwork");
-        if (heroEl) {
-          heroEl.onerror = function () {
-            this.onerror = null;
-            if (typeof SCENES !== "undefined" && SCENES.hero) {
-              this.src = SCENES.hero;
-            }
-          };
-          heroEl.src = data.hero.photo;
-          heroEl.alt = data.hero.name + " — " + data.hero.city;
-        }
-
-        var badgeEl = document.querySelector(".hero-badge");
-        if (badgeEl && data.hero.potentialMiles > 0) {
-          badgeEl.textContent =
-            data.hero.name + " (" + data.hero.city + ") • +" +
-            fmt(data.hero.potentialMiles) + " miles sur 5 nuits";
-        }
-      }
 
       if (data.featured && data.featured.length) {
         var grid = document.getElementById("featuredGrid");
