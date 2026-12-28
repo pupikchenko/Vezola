@@ -1180,6 +1180,7 @@
     searchCity: "Paris",
     nights: 5,
     liveHotels: null,
+    apiTotalCount: null,
     isLoadingLive: false,
     visibleCount: PAGE_SIZE,
     mobileMapOpen: false,
@@ -1469,27 +1470,69 @@
   async function fetchLiveHotelsFromApi(city, checkin, checkout, adults) {
     state.isLoadingLive = true;
     state.visibleCount = PAGE_SIZE;
+    state.apiTotalCount = null;
     renderHotels(true);
     try {
       var resolvedCountry = await resolveCountryCodeAsync(city);
-      var params = new URLSearchParams({
-        city: city || "Paris",
-        checkin: checkin || "2027-02-12",
-        checkout: checkout || "2027-02-17",
-        adults: String(adults || 2),
-        limit: "500",
-        offset: "0"
-      });
-      if (resolvedCountry) params.set("country", resolvedCountry);
-      var res = await fetch("/api/search?" + params.toString());
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      var data = await res.json();
-      var list = (data && data.hotels) ? data.hotels : [];
-      if (!list.length) {
+      var pageLimit = 200;
+      var offset = 0;
+      var maxPages = 25;
+      var rawHotels = [];
+      var seenIds = {};
+      var reportedTotal = null;
+
+      for (var page = 0; page < maxPages; page++) {
+        var params = new URLSearchParams({
+          city: city || "Paris",
+          checkin: checkin || "2027-02-12",
+          checkout: checkout || "2027-02-17",
+          adults: String(adults || 2),
+          limit: String(pageLimit),
+          offset: String(offset)
+        });
+        if (resolvedCountry) params.set("country", resolvedCountry);
+        var res = await fetch("/api/search?" + params.toString());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        var data = await res.json();
+        var batch = (data && Array.isArray(data.hotels)) ? data.hotels : [];
+
+        if (typeof data.total === "number" && data.total > 0) {
+          reportedTotal = data.total;
+        } else if (typeof data.totalCount === "number" && data.totalCount > 0) {
+          reportedTotal = data.totalCount;
+        }
+
+        if (!batch.length) break;
+
+        var addedThisPage = 0;
+        for (var i = 0; i < batch.length; i++) {
+          var item = batch[i];
+          var key = String(item.id || item.hotelId || (item.name + "_" + i));
+          if (!seenIds[key]) {
+            seenIds[key] = true;
+            rawHotels.push(item);
+            addedThisPage++;
+          }
+        }
+
+        if (typeof data.nextOffset === "number" && data.nextOffset > offset) {
+          offset = data.nextOffset;
+        } else if (data.hasMore === true || (reportedTotal !== null && rawHotels.length < reportedTotal && addedThisPage > 0)) {
+          offset += batch.length;
+        } else if (batch.length >= pageLimit && addedThisPage > 0) {
+          offset += batch.length;
+        } else {
+          break;
+        }
+      }
+
+      if (!rawHotels.length) {
         state.liveHotels = null;
+        state.apiTotalCount = null;
       } else {
         var nights = Math.max(1, state.nights || 1);
-        state.liveHotels = list.map(function (h) {
+        state.apiTotalCount = reportedTotal || rawHotels.length;
+        state.liveHotels = rawHotels.map(function (h) {
           return {
             id: String(h.id),
             city: h.city || city,
@@ -1512,6 +1555,7 @@
       }
     } catch (e) {
       state.liveHotels = null;
+      state.apiTotalCount = null;
       showToast("API indisponible : mode démo actif");
     } finally {
       state.isLoadingLive = false;
@@ -1620,7 +1664,10 @@
     var slice = all.slice(0, state.visibleCount);
 
     document.getElementById("hotelsHeading").textContent = tr("nav_hotels") + (state.searchCity ? " — " + state.searchCity : "");
-    document.getElementById("hotelsCount").textContent = tr("count_fmt").replace("{n}", String(all.length));
+    var totalAvailable = isLive ? Math.max(all.length, state.apiTotalCount || state.liveHotels.length) : all.length;
+    document.getElementById("hotelsCount").textContent = (isLive && all.length !== totalAvailable)
+      ? (fmt(all.length) + " / " + fmt(totalAvailable) + " hôtels")
+      : (fmt(totalAvailable) + " hôtels");
 
     var html = "";
     for (var i = 0; i < slice.length; i++) {
@@ -1661,8 +1708,8 @@
 
     if (sentinel) {
       sentinel.textContent = slice.length < all.length
-        ? "Chargement des hôtels suivants (" + slice.length + " / " + all.length + ")…"
-        : (all.length ? "Tous les hôtels sont affichés (" + all.length + ")" : "");
+        ? "Affichage " + fmt(slice.length) + " / " + fmt(all.length) + " hôtels — scrollez pour afficher 10 de plus"
+        : (all.length ? "Tous les hôtels sont affichés (" + fmt(all.length) + ")" : "");
     }
 
     if (refreshMap !== false) updateMapMarkers(all);
