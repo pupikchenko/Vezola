@@ -236,6 +236,51 @@
   .featured-thumb:hover { opacity: 0.93; }
   .featured-body { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
 
+  /* FLIGHT AWARDS INDICATIVE CARDS */
+  .awards-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 768px) { .awards-grid { grid-template-columns: repeat(3, 1fr); } }
+  .award-card {
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+  }
+  .award-logo-wrap {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .award-logo-wrap svg {
+    max-height: 36px;
+    width: auto;
+    display: block;
+  }
+  .badge-business {
+    display: inline-block;
+    background: var(--brand);
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .award-route {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .award-miles {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
   /* HOTELS.COM-INSPIRED LAYOUT (LEFT SIDEBAR FILTERS + RIGHT RESULTS) */
   .results-topbar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -733,6 +778,51 @@
           <button type="button" class="btn btn-secondary btn-sm" onclick="switchTab('hotels')" data-i18n="btn_see_all">Voir tous les hôtels</button>
         </div>
         <div id="featuredGrid" class="featured-grid"></div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-head">
+          <h2>Exemples de vols en Business Class</h2>
+        </div>
+        <div class="awards-grid">
+          <div class="card award-card">
+            <div class="award-logo-wrap" aria-label="Air France">
+              <svg viewBox="0 0 220 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Air France">
+                <text x="0" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="22" font-weight="900" letter-spacing="0.06em" fill="#002157">AIRFRANCE</text>
+                <path d="M168 6 C178 14, 188 22, 194 31 L204 31 C198 20, 189 12, 179 6 Z" fill="#EF3E42"/>
+              </svg>
+            </div>
+            <span class="badge-business">Business</span>
+            <div class="award-route">Vol Paris / New York</div>
+            <div class="award-miles num">45.000 miles</div>
+          </div>
+
+          <div class="card award-card">
+            <div class="award-logo-wrap" aria-label="Air France">
+              <svg viewBox="0 0 220 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Air France">
+                <text x="0" y="28" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="22" font-weight="900" letter-spacing="0.06em" fill="#002157">AIRFRANCE</text>
+                <path d="M168 6 C178 14, 188 22, 194 31 L204 31 C198 20, 189 12, 179 6 Z" fill="#EF3E42"/>
+              </svg>
+            </div>
+            <span class="badge-business">Business</span>
+            <div class="award-route">Vol Paris / Bangkok</div>
+            <div class="award-miles num">80.000 miles</div>
+          </div>
+
+          <div class="card award-card">
+            <div class="award-logo-wrap" aria-label="Qatar Airways">
+              <svg viewBox="0 0 220 44" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Qatar Airways">
+                <text x="0" y="29" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="700" letter-spacing="0.06em" fill="#5C0632">QATAR</text>
+                <text x="122" y="29" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="13" font-weight="600" letter-spacing="0.14em" fill="#5C0632">AIRWAYS</text>
+                <circle cx="204" cy="22" r="10" fill="none" stroke="#5C0632" stroke-width="2"/>
+                <path d="M198 25 C201 18, 206 16, 210 15" fill="none" stroke="#5C0632" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <span class="badge-business">Business</span>
+            <div class="award-route">Doha / Malé</div>
+            <div class="award-miles num">60.000 miles</div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
