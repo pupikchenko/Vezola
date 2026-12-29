@@ -181,28 +181,96 @@
 
   /* SEARCH BAR */
   .search-bar {
+    position: relative;
     display: flex; flex-direction: row; flex-wrap: nowrap; align-items: stretch;
     background: #FFFFFF; border: 1px solid #C5CBD2;
-    border-radius: var(--radius-md); overflow-x: auto; box-shadow: var(--shadow-sm);
+    border-radius: var(--radius-md); overflow: visible; box-shadow: var(--shadow-sm);
   }
   .search-field {
-    flex: 1 1 0; min-width: 145px; padding: 9px 12px;
+    position: relative;
+    flex: 1 1 0; min-width: 118px; padding: 9px 12px;
     border-right: 1px solid #DFE3E8;
     display: flex; flex-direction: column; justify-content: center;
   }
+  .search-field--dest { flex: 2.3 1 0; min-width: 210px; }
+  .search-field--date { flex: 1.05 1 0; min-width: 128px; cursor: pointer; user-select: none; }
+  .search-field--date:hover { background: #F7F8FA; }
+  .search-field--guests { flex: 0.72 1 0; min-width: 92px; }
   .search-field label {
     font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.04em; color: #525860; margin-bottom: 2px;
+    letter-spacing: 0.04em; color: #525860; margin-bottom: 2px; pointer-events: none;
   }
   .search-field input, .search-field select {
     width: 100%; border: none; background: transparent; color: #111315;
     font-family: var(--font); font-size: 0.86rem; font-weight: 600; outline: none;
   }
+  .date-display {
+    font-size: 0.86rem; font-weight: 700; color: #111315; white-space: nowrap;
+  }
   .search-submit {
     flex: 0 0 auto; border: none; background: var(--brand); color: #FFFFFF;
     padding: 0 22px; font-family: var(--font); font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    border-radius: 0 calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0;
   }
   .search-submit:hover { background: var(--brand-hover); }
+
+  /* CITY AUTOCOMPLETE DROPDOWN */
+  .city-suggest-dropdown {
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 90;
+    background: #FFFFFF; border: 1px solid #C5CBD2; border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    max-height: 290px; overflow-y: auto; display: none; padding: 6px 0;
+  }
+  .city-suggest-dropdown.open { display: block; }
+  .city-suggest-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 14px; cursor: pointer; color: #111315; font-size: 0.88rem;
+  }
+  .city-suggest-item:hover, .city-suggest-item.active { background: #F3F4F6; }
+  .city-suggest-main { font-weight: 700; color: #111315; }
+  .city-suggest-country { color: #525860; font-weight: 500; }
+
+  /* CUSTOM INSTANT CALENDAR POPOVER (NO OK / CLEAR / TODAY) */
+  .vz-datepicker-popover {
+    position: fixed; z-index: 120; width: 292px;
+    background: #FFFFFF; color: #111315;
+    border: 1px solid #C5CBD2; border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    padding: 14px; display: none;
+  }
+  .vz-datepicker-popover.open { display: block; }
+  .vz-dp-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .vz-dp-title { font-size: 0.92rem; font-weight: 800; color: #111315; text-transform: capitalize; }
+  .vz-dp-nav {
+    width: 30px; height: 30px; border-radius: 8px; border: 1px solid #DFE3E8;
+    background: #F3F4F6; color: #111315; font-weight: 800; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .vz-dp-nav:hover { background: #E5E8EC; }
+  .vz-dp-weekdays {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+    text-align: center; font-size: 0.72rem; font-weight: 700; color: #525860;
+    margin-bottom: 6px;
+  }
+  .vz-dp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .vz-dp-day {
+    border: none; background: transparent; color: #111315;
+    height: 34px; border-radius: 8px; font-family: var(--font);
+    font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  }
+  .vz-dp-day:hover:not(:disabled) { background: #F3ECE1; color: #8A5A1E; }
+  .vz-dp-day.selected { background: #1A1A1A; color: #D6A85C; font-weight: 800; }
+  .vz-dp-day.empty { cursor: default; pointer-events: none; }
+  @media (max-width: 767px) {
+    .search-bar { flex-wrap: wrap; }
+    .search-field--dest { flex: 1 1 100%; border-right: none; border-bottom: 1px solid #DFE3E8; }
+    .search-field--date { flex: 1 1 50%; }
+    .search-field--guests { flex: 1 1 40%; }
+    .search-submit { flex: 1 1 100%; padding: 12px 16px; border-radius: 0 0 calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px); }
+  }
 
   /* CARDS & GRIDS */
   .section-block { margin-top: 28px; }
@@ -722,20 +790,23 @@
       <img id="heroArtwork" class="hero-art" alt="Piscine à débordement méditerranéenne au coucher du soleil">
       <div class="hero-scrim">
         <div class="hero-inner">
-          <form class="search-bar" onsubmit="submitSearch(event, 'home')">
-            <div class="search-field">
+          <form class="search-bar" onsubmit="submitSearch(event, 'home')" autocomplete="off">
+            <div class="search-field search-field--dest">
               <label for="homeDest" data-i18n="lbl_dest">Destination</label>
-              <input id="homeDest" type="text" value="Paris" list="citiesList" placeholder="Toutes les villes du monde…">
+              <input id="homeDest" type="text" value="Paris" placeholder="Ville ou pays…" autocomplete="off" oninput="onCityInput('home', this.value)" onfocus="onCityInput('home', this.value)">
+              <div id="homeCitySuggest" class="city-suggest-dropdown" role="listbox"></div>
             </div>
-            <div class="search-field">
-              <label for="homeCheckin" data-i18n="lbl_checkin">Arrivée</label>
-              <input id="homeCheckin" type="date" value="2027-02-12">
+            <div class="search-field search-field--date" id="homeCheckinBox" onclick="openVzDatePicker('homeCheckin', this)">
+              <label data-i18n="lbl_checkin">Arrivée</label>
+              <input id="homeCheckin" type="hidden" value="2027-02-12">
+              <span id="homeCheckinDisplay" class="date-display num">12/02/2027</span>
             </div>
-            <div class="search-field">
-              <label for="homeCheckout" data-i18n="lbl_checkout">Départ</label>
-              <input id="homeCheckout" type="date" value="2027-02-17">
+            <div class="search-field search-field--date" id="homeCheckoutBox" onclick="openVzDatePicker('homeCheckout', this)">
+              <label data-i18n="lbl_checkout">Départ</label>
+              <input id="homeCheckout" type="hidden" value="2027-02-17">
+              <span id="homeCheckoutDisplay" class="date-display num">17/02/2027</span>
             </div>
-            <div class="search-field">
+            <div class="search-field search-field--guests">
               <label for="homeGuests" data-i18n="lbl_guests">Voyageurs</label>
               <select id="homeGuests">
                 <option value="1">1</option>
@@ -830,20 +901,23 @@
   <!-- 2. HÔTELS (ORGANISATION TYPE HOTELS.COM : FILTRES + CARTE À GAUCHE, RÉSULTATS À DROITE) -->
   <section id="tab-hotels" class="tab-panel">
     <div class="container">
-      <form class="search-bar" onsubmit="submitSearch(event, 'hotels')">
-        <div class="search-field">
+      <form class="search-bar" onsubmit="submitSearch(event, 'hotels')" autocomplete="off">
+        <div class="search-field search-field--dest">
           <label for="hotelsDest" data-i18n="lbl_dest">Destination</label>
-          <input id="hotelsDest" type="text" value="Paris" list="citiesList" placeholder="Toutes les villes du monde…">
+          <input id="hotelsDest" type="text" value="Paris" placeholder="Ville ou pays…" autocomplete="off" oninput="onCityInput('hotels', this.value)" onfocus="onCityInput('hotels', this.value)">
+          <div id="hotelsCitySuggest" class="city-suggest-dropdown" role="listbox"></div>
         </div>
-        <div class="search-field">
-          <label for="hotelsCheckin" data-i18n="lbl_checkin">Arrivée</label>
-          <input id="hotelsCheckin" type="date" value="2027-02-12">
+        <div class="search-field search-field--date" id="hotelsCheckinBox" onclick="openVzDatePicker('hotelsCheckin', this)">
+          <label data-i18n="lbl_checkin">Arrivée</label>
+          <input id="hotelsCheckin" type="hidden" value="2027-02-12">
+          <span id="hotelsCheckinDisplay" class="date-display num">12/02/2027</span>
         </div>
-        <div class="search-field">
-          <label for="hotelsCheckout" data-i18n="lbl_checkout">Départ</label>
-          <input id="hotelsCheckout" type="date" value="2027-02-17">
+        <div class="search-field search-field--date" id="hotelsCheckoutBox" onclick="openVzDatePicker('hotelsCheckout', this)">
+          <label data-i18n="lbl_checkout">Départ</label>
+          <input id="hotelsCheckout" type="hidden" value="2027-02-17">
+          <span id="hotelsCheckoutDisplay" class="date-display num">17/02/2027</span>
         </div>
-        <div class="search-field">
+        <div class="search-field search-field--guests">
           <label for="hotelsGuests" data-i18n="lbl_guests">Voyageurs</label>
           <select id="hotelsGuests">
             <option value="1">1</option>
@@ -1096,6 +1170,7 @@
     </div>
   </div>
 
+  <div id="vzDatePicker" class="vz-datepicker-popover" role="dialog" aria-label="Calendrier"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <datalist id="citiesList">
@@ -1761,6 +1836,13 @@
     ["homeDest", "hotelsDest"].forEach(function (id) { document.getElementById(id).value = dest; });
     ["homeCheckin", "hotelsCheckin"].forEach(function (id) { document.getElementById(id).value = ci; });
     ["homeCheckout", "hotelsCheckout"].forEach(function (id) { document.getElementById(id).value = co; });
+    ["homeCheckin", "hotelsCheckin", "homeCheckout", "hotelsCheckout"].forEach(function (id) {
+      var d = document.getElementById(id + "Display");
+      var inp = document.getElementById(id);
+      if (d && inp) d.textContent = formatFrDate(inp.value);
+    });
+    closeAllCitySuggests();
+    closeVzDatePicker();
     ["homeGuests", "hotelsGuests"].forEach(function (id) { document.getElementById(id).value = guests; });
     switchTab("hotels");
     fetchLiveHotelsFromApi(dest, ci, co, guests);
@@ -2092,6 +2174,204 @@
     }
     openBookingModal(String(h.id));
   };
+
+  /* ==========================================================================
+     CITY AUTOCOMPLETE ("Madrid - Espagne", "Marrakech - Maroc", ...)
+     ========================================================================== */
+  var DESTINATIONS_CATALOG = [
+    { city: "Paris", country: "France" }, { city: "Nice", country: "France" }, { city: "Lyon", country: "France" },
+    { city: "Marseille", country: "France" }, { city: "Cannes", country: "France" }, { city: "Bordeaux", country: "France" },
+    { city: "Strasbourg", country: "France" }, { city: "Toulouse", country: "France" },
+    { city: "Madrid", country: "Espagne" }, { city: "Barcelone", country: "Espagne" }, { city: "Séville", country: "Espagne" },
+    { city: "Valence", country: "Espagne" }, { city: "Palma de Majorque", country: "Espagne" }, { city: "Ibiza", country: "Espagne" },
+    { city: "Malaga", country: "Espagne" }, { city: "Marbella", country: "Espagne" },
+    { city: "Marrakech", country: "Maroc" }, { city: "Casablanca", country: "Maroc" }, { city: "Agadir", country: "Maroc" },
+    { city: "Rabat", country: "Maroc" }, { city: "Fès", country: "Maroc" },
+    { city: "Londres", country: "Royaume-Uni" }, { city: "Manchester", country: "Royaume-Uni" }, { city: "Édimbourg", country: "Royaume-Uni" },
+    { city: "Dublin", country: "Irlande" },
+    { city: "Rome", country: "Italie" }, { city: "Milan", country: "Italie" }, { city: "Venise", country: "Italie" },
+    { city: "Florence", country: "Italie" }, { city: "Naples", country: "Italie" }, { city: "Turin", country: "Italie" },
+    { city: "Lisbonne", country: "Portugal" }, { city: "Porto", country: "Portugal" }, { city: "Faro", country: "Portugal" },
+    { city: "Amsterdam", country: "Pays-Bas" }, { city: "Bruxelles", country: "Belgique" },
+    { city: "Genève", country: "Suisse" }, { city: "Zurich", country: "Suisse" },
+    { city: "Vienne", country: "Autriche" }, { city: "Prague", country: "Tchéquie" }, { city: "Budapest", country: "Hongrie" },
+    { city: "Berlin", country: "Allemagne" }, { city: "Munich", country: "Allemagne" }, { city: "Francfort", country: "Allemagne" }, { city: "Hambourg", country: "Allemagne" },
+    { city: "Athènes", country: "Grèce" }, { city: "Santorin", country: "Grèce" }, { city: "Mykonos", country: "Grèce" }, { city: "Crète", country: "Grèce" },
+    { city: "Istanbul", country: "Turquie" },
+    { city: "Dubaï", country: "Émirats arabes unis" }, { city: "Abu Dhabi", country: "Émirats arabes unis" }, { city: "Doha", country: "Qatar" },
+    { city: "Le Caire", country: "Égypte" },
+    { city: "New York", country: "États-Unis" }, { city: "Miami", country: "États-Unis" }, { city: "Los Angeles", country: "États-Unis" },
+    { city: "San Francisco", country: "États-Unis" }, { city: "Las Vegas", country: "États-Unis" }, { city: "Chicago", country: "États-Unis" },
+    { city: "Montréal", country: "Canada" }, { city: "Toronto", country: "Canada" },
+    { city: "Tokyo", country: "Japon" }, { city: "Kyoto", country: "Japon" }, { city: "Osaka", country: "Japon" },
+    { city: "Séoul", country: "Corée du Sud" },
+    { city: "Bangkok", country: "Thaïlande" }, { city: "Phuket", country: "Thaïlande" }, { city: "Koh Samui", country: "Thaïlande" },
+    { city: "Singapour", country: "Singapour" }, { city: "Bali", country: "Indonésie" }, { city: "Hong Kong", country: "Chine" },
+    { city: "Sydney", country: "Australie" },
+    { city: "Malé", country: "Maldives" }, { city: "Maldives", country: "Maldives" },
+    { city: "Île Maurice", country: "Maurice" }, { city: "Seychelles", country: "Seychelles" },
+    { city: "Cancún", country: "Mexique" }, { city: "Rio de Janeiro", country: "Brésil" }, { city: "Buenos Aires", country: "Argentine" }
+  ];
+
+  function normalizeText(s) {
+    return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  function closeAllCitySuggests() {
+    ["homeCitySuggest", "hotelsCitySuggest"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.remove("open");
+    });
+  }
+
+  window.onCityInput = function (scope, value) {
+    var box = document.getElementById(scope + "CitySuggest");
+    if (!box) return;
+    var q = normalizeText((value || "").trim());
+    var matches = DESTINATIONS_CATALOG.filter(function (item) {
+      if (!q) return true;
+      return normalizeText(item.city).indexOf(q) !== -1 || normalizeText(item.country).indexOf(q) !== -1;
+    }).slice(0, 8);
+
+    if (!matches.length) {
+      box.classList.remove("open");
+      return;
+    }
+
+    box.innerHTML = matches.map(function (item) {
+      var safeCity = item.city.replace(/'/g, "\\'");
+      return '<div class="city-suggest-item" role="option" onmousedown="selectCitySuggestion(\'' + safeCity + '\')">' +
+        '<span><span class="city-suggest-main">' + item.city + '</span> <span class="city-suggest-country">- ' + item.country + '</span></span>' +
+        '</div>';
+    }).join("");
+    box.classList.add("open");
+  };
+
+  window.selectCitySuggestion = function (city) {
+    ["homeDest", "hotelsDest"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = city;
+    });
+    state.searchCity = city;
+    closeAllCitySuggests();
+  };
+
+  /* ==========================================================================
+     CUSTOM INSTANT DATE PICKER (NO "OK", NO "EFFACER", NO "AUJOURD'HUI")
+     ========================================================================== */
+  var dpState = { targetId: null, viewYear: 2027, viewMonth: 1 };
+  var FR_MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+
+  function formatFrDate(iso) {
+    if (!iso || iso.indexOf("-") === -1) return iso || "";
+    var p = iso.split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+
+  function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+  window.closeVzDatePicker = function () {
+    var pop = document.getElementById("vzDatePicker");
+    if (pop) pop.classList.remove("open");
+    dpState.targetId = null;
+  };
+
+  window.openVzDatePicker = function (inputId, anchorEl) {
+    closeAllCitySuggests();
+    var pop = document.getElementById("vzDatePicker");
+    var inp = document.getElementById(inputId);
+    if (!pop || !inp) return;
+
+    dpState.targetId = inputId;
+    var val = inp.value || "2027-02-12";
+    var parts = val.split("-");
+    dpState.viewYear = parseInt(parts[0], 10) || 2027;
+    dpState.viewMonth = (parseInt(parts[1], 10) || 2) - 1;
+
+    renderVzDatePicker();
+
+    var rect = anchorEl.getBoundingClientRect();
+    var top = Math.min(window.innerHeight - 310, rect.bottom + 8);
+    var left = Math.min(window.innerWidth - 304, Math.max(8, rect.left));
+    pop.style.top = top + "px";
+    pop.style.left = left + "px";
+    pop.classList.add("open");
+  };
+
+  window.moveVzDpMonth = function (delta) {
+    dpState.viewMonth += delta;
+    if (dpState.viewMonth < 0) { dpState.viewMonth = 11; dpState.viewYear--; }
+    if (dpState.viewMonth > 11) { dpState.viewMonth = 0; dpState.viewYear++; }
+    renderVzDatePicker();
+  };
+
+  function renderVzDatePicker() {
+    var pop = document.getElementById("vzDatePicker");
+    var inp = dpState.targetId ? document.getElementById(dpState.targetId) : null;
+    if (!pop || !inp) return;
+
+    var selectedIso = inp.value;
+    var y = dpState.viewYear;
+    var m = dpState.viewMonth;
+    var firstDay = new Date(y, m, 1).getDay(); // 0=Sun..6=Sat
+    var offset = (firstDay + 6) % 7; // Monday first
+    var daysInMonth = new Date(y, m + 1, 0).getDate();
+
+    var html =
+      '<div class="vz-dp-head">' +
+        '<button type="button" class="vz-dp-nav" onclick="moveVzDpMonth(-1)" aria-label="Mois précédent">‹</button>' +
+        '<div class="vz-dp-title">' + FR_MONTHS[m] + ' ' + y + '</div>' +
+        '<button type="button" class="vz-dp-nav" onclick="moveVzDpMonth(1)" aria-label="Mois suivant">›</button>' +
+      '</div>' +
+      '<div class="vz-dp-weekdays"><div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div></div>' +
+      '<div class="vz-dp-grid">';
+
+    for (var i = 0; i < offset; i++) {
+      html += '<button type="button" class="vz-dp-day empty" disabled></button>';
+    }
+    for (var d = 1; d <= daysInMonth; d++) {
+      var iso = y + "-" + pad2(m + 1) + "-" + pad2(d);
+      var cls = "vz-dp-day" + (iso === selectedIso ? " selected" : "");
+      html += '<button type="button" class="' + cls + '" onclick="pickVzDate(\'' + iso + '\')">' + d + '</button>';
+    }
+    html += '</div>';
+    pop.innerHTML = html;
+  }
+
+  window.pickVzDate = function (iso) {
+    if (!dpState.targetId) return;
+    var isCheckin = dpState.targetId.indexOf("Checkin") !== -1;
+    var ids = isCheckin ? ["homeCheckin", "hotelsCheckin"] : ["homeCheckout", "hotelsCheckout"];
+    ids.forEach(function (id) {
+      var inp = document.getElementById(id);
+      var disp = document.getElementById(id + "Display");
+      if (inp) inp.value = iso;
+      if (disp) disp.textContent = formatFrDate(iso);
+    });
+    var ci = document.getElementById("homeCheckin").value;
+    var co = document.getElementById("homeCheckout").value;
+    if (isCheckin && co <= ci) {
+      var next = new Date(Date.parse(ci) + 86400000);
+      var nextIso = next.getFullYear() + "-" + pad2(next.getMonth() + 1) + "-" + pad2(next.getDate());
+      ["homeCheckout", "hotelsCheckout"].forEach(function (id) {
+        var inp = document.getElementById(id);
+        var disp = document.getElementById(id + "Display");
+        if (inp) inp.value = nextIso;
+        if (disp) disp.textContent = formatFrDate(nextIso);
+      });
+    }
+    state.nights = calcNights(document.getElementById("homeCheckin").value, document.getElementById("homeCheckout").value);
+    closeVzDatePicker();
+  };
+
+  document.addEventListener("click", function (ev) {
+    if (!ev.target.closest(".search-field--dest")) {
+      closeAllCitySuggests();
+    }
+    if (!ev.target.closest(".search-field--date") && !ev.target.closest("#vzDatePicker")) {
+      closeVzDatePicker();
+    }
+  });
 
   loadDynamicFeaturedAndHero();
 })();
