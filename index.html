@@ -375,6 +375,23 @@
     padding: 8px 12px; border-radius: 999px; font-family: var(--font);
     font-size: 0.84rem; font-weight: 600; cursor: pointer; outline: none;
   }
+  .mobile-action-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 8px 12px; border-radius: 999px; font-family: var(--font);
+    font-size: 0.84rem; font-weight: 600; cursor: pointer; outline: none;
+  }
+  .mobile-action-btn.active {
+    background: var(--brand); color: #FFFFFF; border-color: var(--brand);
+  }
+  @media (min-width: 960px) {
+    .mobile-action-btn { display: none; }
+  }
+  @media (max-width: 959px) {
+    .filters-sidebar .map-preview-card { display: none; }
+    .filters-sidebar .filter-card { display: none; }
+    .filters-sidebar.mobile-filters-open .filter-card { display: flex; }
+  }
   .live-badge {
     font-size: 0.75rem; font-weight: 700; padding: 4px 10px;
     border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text-muted);
@@ -950,6 +967,8 @@
           <span id="sourceBadge" class="live-badge">Mode Démo</span>
         </div>
         <div class="results-topbar-right">
+          <button type="button" id="mobileFiltersBtn" class="mobile-action-btn" onclick="toggleMobileFilters()">Filtres</button>
+          <button type="button" id="mobileMapBtn" class="mobile-action-btn" onclick="openMapModal()">Carte</button>
           <select id="sortSelect" class="sort-select" aria-label="Trier les résultats" onchange="setSort(this.value)">
             <option value="recommended" data-i18n="sort_rec">Trier : Recommandations</option>
             <option value="price" data-i18n="sort_price">Prix croissant</option>
@@ -1611,6 +1630,14 @@
     document.querySelectorAll("#starsFilterRow .filter-chip").forEach(function (btn) { btn.classList.remove("active"); });
     state.visibleCount = PAGE_SIZE;
     renderHotels(false);
+  };
+
+  window.toggleMobileFilters = function () {
+    var sidebar = document.querySelector(".filters-sidebar");
+    var btn = document.getElementById("mobileFiltersBtn");
+    if (!sidebar) return;
+    var isOpen = sidebar.classList.toggle("mobile-filters-open");
+    if (btn) btn.classList.toggle("active", isOpen);
   };
 
   window.toggleMobileMap = function () {
