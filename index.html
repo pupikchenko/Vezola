@@ -1425,20 +1425,12 @@
     return SCENES.paris;
   }
   function getActiveHotels() {
-    return (state.liveHotels && state.liveHotels.length) ? state.liveHotels : HOTELS;
+    return (state.liveHotels && state.liveHotels.length) ? state.liveHotels : [];
   }
   function getSortedHotels() {
     var isLive = Boolean(state.liveHotels && state.liveHotels.length);
-    var filtered;
-    if (isLive) {
-      filtered = state.liveHotels.slice();
-    } else {
-      var q = (state.searchCity || "").toLowerCase();
-      filtered = HOTELS.filter(function (h) {
-        return !q || h.city.toLowerCase().indexOf(q) !== -1 || h.name.toLowerCase().indexOf(q) !== -1;
-      });
-      if (!filtered.length) filtered = HOTELS.slice();
-    }
+    if (!isLive) return [];
+    var filtered = state.liveHotels.slice();
     // Apply sidebar filters
     var nameQ = (state.filterName || "").trim().toLowerCase();
     filtered = filtered.filter(function (h) {
@@ -1901,13 +1893,19 @@
     }
 
     var isLive = Boolean(state.liveHotels && state.liveHotels.length);
-    if (badgeEl) { badgeEl.textContent = isLive ? "Live • LiteAPI" : "Mode Démo"; badgeEl.classList.toggle("is-live", isLive); }
+    if (badgeEl) {
+      badgeEl.textContent = isLive ? "Live • LiteAPI" : "";
+      badgeEl.style.display = isLive ? "" : "none";
+      badgeEl.classList.toggle("is-live", isLive);
+    }
 
     var all = getSortedHotels();
     var slice = all.slice(0, state.visibleCount);
 
-    document.getElementById("hotelsHeading").textContent = tr("nav_hotels") + (state.searchCity ? " — " + state.searchCity : "");
-    var totalAvailable = isLive ? Math.max(all.length, state.apiTotalCount || state.liveHotels.length) : all.length;
+    document.getElementById("hotelsHeading").textContent = isLive
+      ? (tr("nav_hotels") + (state.searchCity ? " — " + state.searchCity : ""))
+      : tr("nav_hotels");
+    var totalAvailable = isLive ? Math.max(all.length, state.apiTotalCount || state.liveHotels.length) : 0;
     var hasActiveFilter = Boolean(
       (state.filterName && state.filterName.trim()) ||
       state.filterMinPrice !== null ||
@@ -1916,9 +1914,18 @@
       state.filterMinRating > 0 ||
       state.filterMilesOnly
     );
-    document.getElementById("hotelsCount").textContent = (isLive && hasActiveFilter)
-      ? ("hôtels trouvé : " + fmt(all.length) + " / " + fmt(totalAvailable))
-      : ("hôtels trouvé : " + fmt(totalAvailable));
+    document.getElementById("hotelsCount").textContent = !isLive
+      ? ""
+      : (hasActiveFilter
+        ? ("hôtels trouvé : " + fmt(all.length) + " / " + fmt(totalAvailable))
+        : ("hôtels trouvé : " + fmt(totalAvailable)));
+
+    if (!isLive) {
+      listEl.innerHTML = "";
+      if (sentinel) sentinel.textContent = "";
+      if (refreshMap !== false) updateMapMarkers([]);
+      return;
+    }
 
     var html = "";
     for (var i = 0; i < slice.length; i++) {
