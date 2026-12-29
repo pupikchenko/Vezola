@@ -639,8 +639,8 @@
   .miles-pill {
     display: inline-flex; align-items: center; gap: 6px;
     background: var(--accent-soft); color: var(--accent);
-    border: 1px solid #755A2B; padding: 4px 10px;
-    border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    border: 1px solid #755A2B; padding: 6px 13px;
+    border-radius: 999px; font-size: 0.92rem; font-weight: 800;
   }
 
   .scroll-sentinel {
@@ -1928,7 +1928,7 @@
       var fallback = getFallbackPhoto(h.city);
       var ratio = total > 0 ? (pts / total) : 0;
       var pillHtml = pts > 0
-        ? '<span class="miles-pill num">+' + fmt(pts) + ' ' + (h.isLive ? tr("miles_unit") : tr("pts_unit")) + ' • ' + ratio.toFixed(1) + 'x / €</span>'
+        ? '<span class="miles-pill num">+' + fmt(pts) + ' ' + (h.isLive ? tr("miles_unit") : tr("pts_unit")) + '</span>'
         : '<span class="muted" style="font-size:0.78rem;">Non éligible aux miles</span>';
 
       var imgBadgeHtml = pts > 0
