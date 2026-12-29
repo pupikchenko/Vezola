@@ -1916,7 +1916,11 @@
   }
 
   var heroEl = document.getElementById("heroArtwork");
-  if (heroEl && SCENES.hero) heroEl.src = SCENES.hero;
+  var HERO_PARADISE_URL = "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1920&q=85";
+  if (heroEl) {
+    heroEl.onerror = function () { if (SCENES.hero) heroEl.src = SCENES.hero; };
+    heroEl.src = HERO_PARADISE_URL;
+  }
   updateKPIs(); renderFeatured(); renderHotels(true); renderBookings(); renderPartners(); updateExchangePreview(); renderLedger(); setupInfiniteScroll();
 
   // ==========================================================================
